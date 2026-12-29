@@ -13,6 +13,7 @@ import uuid
 
 from PIL import Image, ImageDraw, ImageFont
 import caption_style
+import emoji_img
 
 DEFAULT_LAYOUT = {
     "video_yoff": 0,
@@ -196,8 +197,6 @@ def legacy_layers(layout, clips):
     return out
 
 
-_EMOJI_FONTS = ("C:/Windows/Fonts/seguiemj.ttf", "/System/Library/Fonts/Apple Color Emoji.ttc",
-                "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf")
 
 
 def _is_emoji(ch):
@@ -217,34 +216,26 @@ def _runs(line):
     return out
 
 
-def _emoji_font(size):
-    for p in _EMOJI_FONTS:
-        if os.path.exists(p):
-            try:
-                return ImageFont.truetype(p, size)
-            except OSError:
-                continue
-    return None
 
 
 def _draw_boxed_lines(image, lines, font, y, line_h, box, fill):
     draw = ImageDraw.Draw(image)
     width = image.width
-    efont = _emoji_font(font.size)
+    efont = emoji_img.load(font.size)
     pad_x, pad_y = int(box.get("pad_x", 26)), int(box.get("pad_y", 12))
     radius = int(box.get("radius", 16))
     bg = tuple(box.get("bg", [255, 255, 255])) + (255,)
     asc, desc = font.getmetrics()
     for line in lines:
         runs = _runs(line)
-        widths = [draw.textlength(t, font=(efont if e and efont else font)) for e, t in runs]
+        widths = [efont.width(t) if e and efont else draw.textlength(t, font=font) for e, t in runs]
         tw = sum(widths)
         x = (width - tw) / 2
         draw.rounded_rectangle([x - pad_x, y - pad_y, x + tw + pad_x, y + asc + desc + pad_y],
                                radius=radius, fill=bg)
         for (e, t), w in zip(runs, widths):
             if e and efont:
-                draw.text((x, y + (asc + desc - font.size) / 2), t, font=efont, embedded_color=True)
+                efont.draw(image, (x, y + (asc + desc - font.size) / 2), t)
             else:
                 draw.text((x, y), t, font=font, fill=fill)
             x += w

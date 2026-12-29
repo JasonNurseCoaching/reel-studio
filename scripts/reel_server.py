@@ -1378,7 +1378,8 @@ Thema: {topic}
 
 
 def claude_exe():
-    for c in (shutil.which("claude"), str(Path.home() / ".local" / "bin" / "claude.exe")):
+    for c in (shutil.which("claude"), *(str(Path.home() / ".local" / "bin" / n) for n in ("claude.exe", "claude")),
+              "/opt/homebrew/bin/claude", "/usr/local/bin/claude"):
         if c and Path(c).exists():
             return c
     raise RuntimeError("claude CLI nicht gefunden")

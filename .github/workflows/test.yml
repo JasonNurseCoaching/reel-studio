@@ -1,0 +1,39 @@
+name: test
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-14, macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the way the skill does
+        run: |
+          brew install python@3.12 ffmpeg
+          sw_vers; uname -m; ffmpeg -version | head -1
+          /usr/bin/python3 setup.py check || true
+          /usr/bin/python3 setup.py install
+          /usr/bin/python3 setup.py modell
+          /usr/bin/python3 setup.py mcp
+      - name: Recording in, finished reel out
+        run: .venv312/bin/python tests/e2e.py
+      - name: Start file
+        run: |
+          test -x studio-starten.command
+          REEL_PORT=8795 ./studio-starten.command
+          curl -sf http://127.0.0.1:8795/api/ping
+          REEL_PORT=8795 /usr/bin/python3 setup.py stop
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bilder-${{ matrix.os }}
+          path: |
+            ${{ env.E2E }}/*.png
+          if-no-files-found: ignore

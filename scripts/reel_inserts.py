@@ -21,6 +21,7 @@ Output:  <workdir>/inserts_result.json   where each insert landed (or why not)
 Usage: reel_inserts.py <reel_dir> <workdir>
 """
 import copy
+import platform_compat
 import studio_profil
 import hashlib
 import json
@@ -582,8 +583,7 @@ def label_of(group):
 
 
 def tonemap(hdr):
-    return ("zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=tonemap=hable:desat=0,"
-            "zscale=t=bt709:m=bt709:r=tv,format=yuv420p," if hdr else "")
+    return platform_compat.hdr_to_sdr() + ",format=yuv420p," if hdr else ""
 
 
 def build_media(p, reel_dir, out_dir, lay):

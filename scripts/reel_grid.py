@@ -7,6 +7,8 @@
 <reel>/szenen/: uploaded clips (the newest 6 are used). With fewer than 6, clips repeat from
 another start time. Output: <reel>/final.mp4 (1080x1920, 30 fps).
 """
+import platform_compat
+import emoji_img
 import json
 import subprocess
 import sys
@@ -19,11 +21,14 @@ FLY_S = 0.35
 MIN_SCENES = 3
 VIDEO_EXT = {".mp4", ".mov", ".m4v", ".webm", ".mkv"}
 FONT = "C:/Windows/Fonts/bahnschrift.ttf"
-EMOJI_FONT = "C:/Windows/Fonts/seguiemj.ttf"
+FALLBACK = str(Path(__file__).resolve().parent.parent / "assets" / "fonts" / "Inter-ExtraBold.ttf")
 
 
 def font(size):
-    f = ImageFont.truetype(FONT, size)
+    try:
+        f = ImageFont.truetype(FONT, size)
+    except OSError:                    # not on Windows
+        return ImageFont.truetype(FALLBACK, size)
     f.set_variation_by_name("SemiBold Condensed")
     return f
 
@@ -41,15 +46,15 @@ def boxed(img, text, cy, size, dark=False, emoji=""):
     d = ImageDraw.Draw(img)
     f = fitted(d, text, size, W - 120 - (size + 18 if emoji else 0))
     tw = d.textlength(text, font=f)
-    ef = ImageFont.truetype(EMOJI_FONT, f.size) if emoji else None
-    ew = d.textlength(emoji, font=ef) + 18 if emoji else 0
+    ef = emoji_img.load(f.size) if emoji else None
+    ew = ef.width(emoji) + 18 if ef else 0
     h = int(f.size * 1.45)
     left = (W - tw - ew) / 2
     d.rounded_rectangle([left - 28, cy - h / 2, left + tw + ew + 28, cy + h / 2], 16,
                         fill="black" if dark else "white")
     d.text((left, cy), text, font=f, fill="white" if dark else "black", anchor="lm")
-    if emoji:
-        d.text((left + tw + 18, cy), emoji, font=ef, anchor="lm", embedded_color=True)
+    if ef:
+        ef.draw(img, (left + tw + 18, cy - f.size * 0.5), emoji)
 
 
 def layers(cfg, work):
@@ -99,8 +104,7 @@ def tile(src, out, seconds, nth, crop):
         start = dur / 2 if nth else 0.0
     vf = []
     if transfer in ("arib-std-b67", "smpte2084"):     # iPhone HDR would look washed out
-        vf += ["zscale=t=linear:npl=100", "format=gbrpf32le", "zscale=p=bt709",
-               "tonemap=hable:desat=0", "zscale=t=bt709:m=bt709:r=tv"]
+        vf.append(platform_compat.hdr_to_sdr())
     z, cx, cy = crop
     vf += [f"crop=w=iw/{z}:h=iw/{z}*{TH}/{TW}:x='clip(iw*{cx}-ow/2,0,iw-ow)':y='clip(ih*{cy}-oh/2,0,ih-oh)'",
            f"scale={TW}:{TH}", "setsar=1", f"fps={FPS}", "format=yuv420p"]

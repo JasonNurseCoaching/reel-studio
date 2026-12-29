@@ -19,7 +19,7 @@ Liegt das Studio noch nicht auf dem Rechner: `git clone https://github.com/Jason
 ## 1. Voraussetzungen
 `PYTHON setup.py check` ändert nichts und nennt zu jedem fehlenden Teil den Installationsbefehl. Frag nach, installiere, prüf erneut.
 - Windows: Für ffmpeg und Python danach ein neues Terminal öffnen. Kein Python aus dem Microsoft Store.
-- Mac: Fehlt `brew`, verweise auf brew.sh. Sag ehrlich: Das Studio ist auf Windows im Einsatz, auf dem Mac noch nicht getestet.
+- Mac: ab macOS 14. Fehlt `brew`, verweise auf brew.sh: Die Person führt den Befehl von dort selbst im Terminal aus, weil er nach dem Mac-Passwort fragt. Fragt der Mac bei `python3` nach den „Command Line Tools“, installieren lassen. Sag ehrlich: Das Studio ist auf Windows im Einsatz, auf dem Mac noch nicht getestet.
 - Linux: nicht getestet. Nur auf ausdrücklichen Wunsch weitermachen.
 
 Der Ordner muss dauerhaft liegen bleiben. Liegt er in Downloads oder in einem Cloud-Ordner (OneDrive, iCloud), schlag vorher einen anderen Platz vor.
@@ -46,8 +46,9 @@ Dann `daten/stimme.md`: Lass dir zwei bis drei echte Texte oder Transkripte gebe
 ## 5. Starten
 `PYTHON setup.py start`, dann `http://127.0.0.1:8770` öffnen lassen.
 - Windows fragt eventuell nach der Firewall: **Private Netzwerke** erlauben, öffentliche nicht. Sonst funktioniert der Handy-Upload nicht.
+- Der Mac fragt eventuell, ob Python eingehende Verbindungen annehmen darf: **Erlauben**. Versehentlich abgelehnt: Systemeinstellungen > Netzwerk > Firewall > Optionen.
 - Handy und Rechner müssen im selben WLAN sein. Gäste-WLANs blockieren das oft.
-- Später startet ein Doppelklick auf `studio-starten.cmd` (Windows) oder `bash studio-starten.command` (Mac) das Studio.
+- Später startet ein Doppelklick auf `studio-starten.cmd` (Windows) oder `studio-starten.command` (Mac) das Studio.
 
 ## 6. MCP verbinden
 `PYTHON setup.py mcp` gibt den Befehl aus. Zeig ihn, hol ein Ja, führ ihn aus. Prüfung: `claude mcp list` zeigt `reel-studio` als verbunden. Die Werkzeuge erscheinen nach einem Neustart von Claude Code.

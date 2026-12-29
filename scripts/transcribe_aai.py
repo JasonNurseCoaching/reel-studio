@@ -11,7 +11,7 @@ KEY = os.environ["AAI_KEY"]
 audio = sys.argv[1]; outdir = sys.argv[2]
 os.makedirs(outdir, exist_ok=True)
 H = {"authorization": KEY}
-BASE = "https://api.assemblyai.com/v2"
+BASE = os.environ.get("AAI_BASE") or "https://api.assemblyai.com/v2"   # tests/e2e.py sets it
 
 def upload(path):
     print("[aai] lade Audio hoch ...", flush=True)

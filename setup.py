@@ -12,8 +12,10 @@
 """
 import json
 import os
+import platform
 import re
 import shutil
+import ssl
 import subprocess
 import sys
 import time
@@ -50,7 +52,8 @@ def out(*cmd):
 
 
 def python312():
-    found = ([["py", "-3.12"]] if WIN else []) + [["python3.12"], ["python3"], ["python"]]
+    found = ([["py", "-3.12"]] if WIN else []) + [["python3.12"], ["/opt/homebrew/bin/python3.12"], ["/usr/local/bin/python3.12"],
+                                              ["python3"], ["python"]]
     if sys.version_info[:2] == (3, 12):
         found.insert(0, [sys.executable])
     for cmd in found:
@@ -73,6 +76,10 @@ def tool(name):
 
 def check():
     line(True, f"System: {sys.platform}")
+    if sys.platform == "darwin":
+        ver = platform.mac_ver()[0]
+        line(int(ver.split(".")[0]) >= 14, f"macOS {ver} (mindestens 14)", "Systemeinstellungen > Allgemein > Softwareupdate")
+        line(any(map(os.path.exists, ("/opt/homebrew/bin/brew", "/usr/local/bin/brew"))), "Homebrew", "https://brew.sh")
     line(bool(python312()), "Python 3.12",
          "winget install -e --id Python.Python.3.12" if WIN else "brew install python@3.12")
     line(bool(tool("ffmpeg") and tool("ffprobe")), "ffmpeg und ffprobe",
@@ -126,7 +133,10 @@ def key():
         return
     req = urllib.request.Request("https://api.assemblyai.com/v2/transcript?limit=1", headers={"authorization": k})
     try:
-        urllib.request.urlopen(req, timeout=20).close()
+        # Python from python.org has no certificates on a Mac: use the ones that came with the packages
+        ca = next((ROOT / ".venv312").rglob("certifi/cacert.pem"), None)
+        ctx = ssl.create_default_context(cafile=str(ca) if ca else None)
+        urllib.request.urlopen(req, timeout=20, context=ctx).close()
         line(True, "AssemblyAI nimmt den Schlüssel an")
     except urllib.error.HTTPError as e:
         line(False, f"AssemblyAI lehnt den Schlüssel ab (Code {e.code})", "Schlüssel im Dashboard neu kopieren")

@@ -147,9 +147,8 @@ def pick_video_encoder(kind, width=1920, height=1080, log=True):
     macOS: unchanged VideoToolbox settings. Elsewhere: first candidate that
     survives a test encode at width x height. CUTTER_VENC=<encoder name>
     forces a candidate (e.g. CUTTER_VENC=libx264)."""
-    if IS_MAC and not os.environ.get("CUTTER_VENC"):
-        return list(_MAC_ENCODERS[kind])
-    cands = _CANDIDATES[kind]
+    # constant quality in VideoToolbox needs Apple Silicon: Intel Macs fall back to software
+    cands = ([("videotoolbox", _MAC_ENCODERS[kind])] if IS_MAC else []) + _CANDIDATES[kind]
     forced = os.environ.get("CUTTER_VENC")
     if forced:
         cands = [c for c in cands if c[0] == forced] or cands
@@ -322,3 +321,21 @@ def unlock_file(stream):
         return
     import fcntl
     fcntl.flock(stream, fcntl.LOCK_UN)
+
+
+# --------------------------------------------------------------------------
+# HDR (iPhone) to normal colours
+# --------------------------------------------------------------------------
+_zscale = None
+
+
+def hdr_to_sdr():
+    """ffmpeg filter chain. Homebrew's ffmpeg has no zscale, there the built-in scaler converts."""
+    global _zscale
+    if _zscale is None:
+        out = subprocess.run(["ffmpeg", "-hide_banner", "-filters"], capture_output=True, text=True, errors="replace").stdout
+        _zscale = " zscale " in out and not os.environ.get("REEL_NO_ZSCALE")
+    if _zscale:
+        return ("zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=tonemap=hable:desat=0,"
+                "zscale=t=bt709:m=bt709:r=tv")
+    return "scale=out_primaries=bt709:out_transfer=bt709:out_color_matrix=bt709:out_range=tv:intent=perceptual"

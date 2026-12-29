@@ -332,8 +332,8 @@ def unlock_file(stream):
 
 
 def _server_bind(self):
-    """Python looks up the computer's network name here, before the server answers. On a Mac that can take
-    very long, and nothing uses the name."""
+    """Python looks up the computer's network name here, before the server answers. On a Mac without
+    a working name server that can take long, and nothing uses the name."""
     socketserver.TCPServer.server_bind(self)
     self.server_name, self.server_port = self.server_address[:2]
 

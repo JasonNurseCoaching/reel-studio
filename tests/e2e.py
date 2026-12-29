@@ -170,6 +170,15 @@ def cut_and_export():
         assert 5 < dur < raw - 3, f"final {dur:.1f} s of {raw:.1f} s"
         ok(f"export finished in {time.time() - t:.0f} s: {w}x{h}, {dur:.1f} s of {raw:.1f} s, with sound")
         ffmpeg("-ss", "1", "-i", final, "-frames:v", "1", TMP / "final.png")
+        assert len(mcp("musik_auflisten")["tracks"]) >= 8
+        with_music = Path(mcp("musik_drunterlegen", reel_id=rid)["datei"])
+        for _ in range(120):                    # the state stays "final" until the job has started
+            if with_music.exists():
+                break
+            time.sleep(0.5)
+        mcp.wait(rid, "final")
+        assert info(with_music)[:2] == (1080, 1920) and abs(info(with_music)[2] - dur) < 0.3, info(with_music)
+        ok("free music under the finished reel")
         if not platform_compat.IS_WIN or os.environ.get("CI"):    # the editor always uses port 8766
             req = urllib.request.Request(f"{base}/api/reels/{rid}/cockpit", data=b"{}", method="POST")
             with urllib.request.urlopen(req, timeout=60) as r:

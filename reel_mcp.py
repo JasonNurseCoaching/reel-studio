@@ -112,6 +112,18 @@ def exportieren(reel_id):
                 hinweis="Fertig, sobald der Status final ist.")
 
 
+def musik_auflisten():
+    return call("GET", "/api/music")
+
+
+def musik_drunterlegen(reel_id, titel="auto", lautstaerke="mittel"):
+    folder = Path(call("GET", "/api/info")["reels"]) / str(reel_id)
+    res = call("POST", rpath(reel_id, "/music"), {"track": "" if titel == "keine" else titel, "level": lautstaerke})
+    if titel == "keine":
+        return dict(res, datei=str(folder / "final.mp4"))
+    return dict(res, datei=str(folder / "final_musik.mp4"), hinweis="Fertig, sobald der Status final ist.")
+
+
 S = {"type": "string"}
 RID = dict(S, description="ID aus reels_auflisten")
 TOOLS = {f.__name__: (f, d, p, r) for f, d, p, r in (
@@ -131,6 +143,10 @@ TOOLS = {f.__name__: (f, d, p, r) for f, d, p, r in (
     (korrigieren, "Setzt eine Korrektur in normaler Sprache um, z. B. 'Nimm den Satz mit der Waage raus'.",
      {"reel_id": RID, "text": S}, ["reel_id", "text"]),
     (exportieren, "Rendert das fertige Video (1080 x 1920).", {"reel_id": RID}, ["reel_id"]),
+    (musik_auflisten, "Listet die mitgelieferte lizenzfreie Musik (CC0) mit Stimmung.", {}, []),
+    (musik_drunterlegen, "Legt lizenzfreie Musik unter ein exportiertes Reel. Die Stimme bleibt gleich laut.",
+     {"reel_id": RID, "titel": dict(S, description="id aus musik_auflisten, 'auto' für einen passenden Titel, 'keine' zum Entfernen"),
+      "lautstaerke": dict(S, enum=["leise", "mittel", "laut"])}, ["reel_id"]),
 )}
 
 

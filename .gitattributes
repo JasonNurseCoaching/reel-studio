@@ -3,3 +3,4 @@
 *.py text eol=lf
 *.onnx binary
 *.ttf binary
+*.mp3 binary

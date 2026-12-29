@@ -25,6 +25,7 @@ Installiere mir das Reel Studio von https://github.com/JasonNurseCoaching/reel-s
 - Automatischer Schnitt, der letzte saubere Take gewinnt
 - Hook, Untertitel, Zooms und Farblook
 - Korrekturen einsprechen statt klicken
+- Lizenzfreie Musik per Knopfdruck: Tab „Musik“ zum Anhören, Knopf „Musik“ am fertigen Reel
 - Skript-Agent, der deine Texte als Vorlage nimmt
 - MCP-Server: Du steuerst das Studio direkt aus Claude
 
@@ -33,6 +34,10 @@ Nicht enthalten: Instagram-Statistik, Sound-Effekte, B-Roll-Erstellung.
 ## Was mit deinen Aufnahmen passiert
 
 Das Video bleibt auf deinem Rechner. Der Ton geht zur Transkription an AssemblyAI in den USA, der Text an Claude. Aufnahmen mit Kunden nur mit deren Einwilligung. Deine Schlüssel und Daten liegen in `.env` und `daten/`, beide werden nie hochgeladen.
+
+## Musik
+
+Alle Titel in `assets/music` sind von HoliznaCC0 und stehen unter [CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.de). Du darfst sie auch in Werbung und bezahlten Reels nutzen, ohne Namensnennung. Die Quelle jedes Titels steht in `assets/music/library.json`. Wähl beim Posten in Instagram keinen zweiten Song dazu: Die Musik aus der App ist für gewerbliche Reels in der Regel nicht freigegeben. Das ist keine Rechtsberatung.
 
 ## Herkunft und Lizenz
 

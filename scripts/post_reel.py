@@ -14,6 +14,7 @@ R2 upload uses AWS SigV4 with the standard library only (no boto3).
 The video is uploaded unchanged: no re-encode, no quality loss.
 """
 import platform_compat  # noqa: F401  (Windows: UTF-8 I/O + ffmpeg PATH)
+import reel_music
 import datetime
 import hashlib
 import hmac
@@ -136,6 +137,12 @@ def post(folder):
         print("[post] nutze final_sound.mp4 (mit Sound-Effekten)")
     elif sound.exists():
         print("[post] final_sound.mp4 ist älter als final.mp4: poste final.mp4 ohne Sound, bitte neu vertonen")
+    music = reel_music.current(folder)
+    if music:
+        video = music
+        print("[post] nutze final_musik.mp4 (mit lizenzfreier Musik)")
+    elif (folder / reel_music.CHOICE).exists():
+        raise SystemExit("[post] Musik gewählt, aber älter als der Export: im Studio nochmal „Musik“ drücken")
     text = caption_for(folder)
     stamp = datetime.datetime.now().strftime("%H%M%S")
     vkey = f"reels/{folder.name}/{stamp}-final.mp4"

@@ -61,6 +61,7 @@ Dann `daten/stimme.md`: Lass dir zwei bis drei echte Texte oder Transkripte gebe
 1. Im Studio „Skript einfügen“, drei kurze Sätze, einer pro Zeile.
 2. „Vom Handy hochladen“, QR-Code mit der Handy-Kamera scannen, Video wählen. Beim Filmen: hochkant, 4K, HDR aus. Jeden Satz sagen, kurz Pause. Versprochen? Satz einfach nochmal, der letzte saubere Take gewinnt.
 3. Vorschau ansehen, bei Bedarf „Korrektur einsprechen“, dann „Final exportieren“.
+4. Auf Wunsch „Musik“ drücken, dann „Passende Musik drunterlegen“. Die Fassung mit Musik heißt `final_musik.mp4`. Die Titel sind CC0, auch für gewerbliche Reels.
 
 Fertig bist du erst, wenn `daten/content/reels/<id>/final.mp4` existiert und die Person das Video gesehen hat.
 
@@ -80,4 +81,4 @@ Biete danach an, diesen Skill nach `~/.claude/skills/reel-studio-installieren/` 
 Mit git: `setup.py stop`, `git pull`, `setup.py install`, `setup.py start`, `setup.py test`. Profil, Reels und `.env` bleiben erhalten. Ohne git: neues Zip in einen neuen Ordner entpacken, `daten/`, `work/` und `.env` aus dem alten Ordner **kopieren**, dann Schritt 2, 6 und 7 wiederholen (alten MCP-Eintrag vorher mit `claude mcp remove reel-studio` lösen). Den alten Ordner löscht die Person selbst, wenn alles läuft.
 
 ## Optional
-Der Knopf „Posten“ braucht eigene Zugänge für Buffer und Cloudflare R2 in `.env`. Ohne sie lädt die Person `final.mp4` selbst hoch.
+Der Knopf „Posten“ braucht eigene Zugänge für Buffer und Cloudflare R2 in `.env`. Ohne sie lädt die Person `final.mp4` selbst hoch, mit Musik `final_musik.mp4`.

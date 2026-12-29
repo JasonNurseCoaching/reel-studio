@@ -9,6 +9,7 @@ Reels live in <vault>/content/reels/<id>/:
   raw/<video>    recording (webcam upload or phone upload)
   status.json    {state, msg, updated}
   final.mp4      exported reel
+  musik.json     chosen background track, final_musik.mp4 = export with music (reel_music.py)
 Working files go to <repo>/work/reel-<id>/ (cockpit project in shortform mode).
 
 LAN requests need the token from ~/.reel-server-token and may only use the
@@ -20,6 +21,7 @@ Usage: reel_server.py [--port 8770] [--vault <data folder>]
 import platform_compat  # noqa: F401  (Windows: UTF-8 I/O + ffmpeg PATH)
 import reel_progress as rprog
 import studio_profil
+import reel_music
 import reel_studio_extra as extra
 import argparse
 import json
@@ -829,6 +831,7 @@ def reel_info(rid):
         # the cut was changed after the export: the studio must not show or post the old video unnoticed
         "finalOld": 0 < mtime(d / "final.mp4") < mtime(w / "proxy.mp4"),
         "hasFinal": (d / "final.mp4").exists(),
+        "music": music_view(rid),
         "duration": reel.get("duration"),
         "missing": reel.get("missing_sentences", []),
         "buffer": read_json(d / "buffer.json", None),
@@ -836,6 +839,34 @@ def reel_info(rid):
         "fix": fix_view(rid),
         "progress": progress_view(rid),
     }
+
+
+def music_view(rid):
+    """Chosen background music; on = the version with music belongs to the current export."""
+    pick = read_json(rdir(rid) / reel_music.CHOICE, None)
+    if not pick:
+        return None
+    t = reel_music.track(pick.get("track")) or {}
+    return {"track": pick.get("track"), "title": t.get("title", "?"), "level": pick.get("level", "mittel"),
+            "on": bool(reel_music.current(rdir(rid))), "at": mtime(rdir(rid) / reel_music.OUT)}
+
+
+def music_suggestion(rid):
+    d = rdir(rid)
+    words = [rid] + [(d / n).read_text(encoding="utf-8", errors="replace") for n in ("skript.md", "caption.txt") if (d / n).exists()]
+    return reel_music.suggest(" ".join(words), rid)
+
+
+def mix_music(rid, logfile):
+    """Lay the chosen music under final.mp4. -> text for the status line, "" without music"""
+    pick = music_view(rid)
+    if not pick:
+        return ""
+    prog_step(rid, "music")
+    RUNNING[rid] = "mischt"
+    set_status(rid, "mischt", f"Musik „{pick['title']}“ kommt drunter")
+    run_step(rid, [PY, HERE / "reel_music.py", "mix", rdir(rid)], logfile)
+    return f" · mit Musik „{pick['title']}“"
 
 
 def mtime(p):
@@ -869,7 +900,7 @@ def run_step(rid, cmd, logfile):
 
 
 JOB_STATES = ("wartet", "fügt zusammen", "transkribiert", "wählt aus", "schneidet", "rendert",
-              "exportiert", "postet", "schreibt")    # only valid while this server process runs the job
+              "exportiert", "mischt", "postet", "schreibt")    # only valid while this server process runs the job
 ACTIVE_FILE = REELS / ".active.json"   # reel open in the teleprompter (phone page preselects it)
 ACTIVE_TTL = 6 * 3600
 
@@ -1181,7 +1212,8 @@ def job(rid, kind):
                     RUNNING[rid] = "rendert"
                     set_status(rid, "rendert", "Collage wird gebaut")
                     heavy(rid, "render", lambda: run_step(rid, [PY, HERE / "reel_grid.py", rdir(rid), w], logfile))
-                    set_status(rid, "final", "final.mp4 fertig · Musik in der Instagram-App dazu")
+                    note = mix_music(rid, logfile)
+                    set_status(rid, "final", "final.mp4 fertig" + (note or " · Musik fehlt noch, Knopf „Musik“"))
                     ok = True
                     return
                 joining = kind in ("build", "join") and (raw_dir(rid) / ".join.json").exists()
@@ -1198,7 +1230,8 @@ def job(rid, kind):
                 # a long video: the search works on all of it, the cut only on the picked passage
                 lens = {"clip": src_s, "*": 90.0} if clip_mode else {"*": src_s}
                 prog_begin(rid, kind, rprog.plan_steps(kind, join=joining, clip=clip_mode,
-                                                       inserts=bool(insert_items(rid)), proxy=proxy), lens)
+                                                       inserts=bool(insert_items(rid)), proxy=proxy) +
+                           (["music"] if kind == "export" and music_view(rid) else []), lens)
                 if kind in ("build", "reselect"):
                     forget_fixes(rid)
                 if joining:
@@ -1341,7 +1374,15 @@ def job(rid, kind):
                     heavy(rid, "export", lambda: run_step(
                         rid, [PY, HERE / "rebuild_sf.py", w, reel["source"], "--export",
                               "--fps", str(source_fps(reel["source"])), "--out", rdir(rid) / "final.mp4"], logfile))
-                    set_status(rid, "final", "final.mp4 fertig")
+                    note = mix_music(rid, logfile)
+                    set_status(rid, "final", "final.mp4 fertig" + note)
+                elif kind == "music":
+                    before = read_json(status_file(rid), {})
+                    note = mix_music(rid, logfile)
+                    # a cut that was changed after the export still waits for its export
+                    keep = before.get("state") if before.get("state") in ("fertig", "entwurf", "gepostet") else "final"
+                    set_status(rid, keep, (before.get("msg", "").split(" · mit Musik")[0] or "final.mp4 fertig") + note
+                               if keep != "final" else "final.mp4 fertig" + note)
                 elif kind == "post":
                     RUNNING[rid] = "postet"
                     prog_step(rid, "post")
@@ -1673,6 +1714,15 @@ class H(BaseHTTPRequestHandler):
                     return self.send(404, {"error": "not found"})
                 meta, sentences = parse_script(d / "skript.md") if (d / "skript.md").exists() else ({}, [])
                 return self.send(200, extra.post_check(d, meta, sentences))
+            if p == "/api/music" and self.local():       # free background music (CC0)
+                return self.send(200, {"tracks": reel_music.library(), "levels": list(reel_music.LEVELS)})
+            if rid and act == "music" and self.local():
+                if not rdir(rid).is_dir():
+                    return self.send(404, {"error": "not found"})
+                return self.send(200, {"suggest": music_suggestion(rid), "music": music_view(rid)})
+            mu = re.fullmatch(r"/media/music/([a-z0-9-]+)\.mp3", p)
+            if mu and self.local() and reel_music.track(mu.group(1)):
+                return self.file(reel_music.MUSIC / reel_music.track(mu.group(1))["file"], "audio/mpeg")
             if p == "/api/yt":
                 return self.send(200, list_yt())
             if rid and not act and is_yt(rid):
@@ -1712,9 +1762,10 @@ class H(BaseHTTPRequestHandler):
                 f = thumb(mt.group(1))
                 if f:
                     return self.file(f, "image/jpeg")
-            mm = re.fullmatch(r"/media/([a-z0-9-]+)/(proxy|final)\.mp4", p)
+            mm = re.fullmatch(r"/media/([a-z0-9-]+)/(proxy|final|musik)\.mp4", p)
             if mm and self.local():
-                f = (wdir(mm.group(1)) / "proxy.mp4") if mm.group(2) == "proxy" else (rdir(mm.group(1)) / "final.mp4")
+                f = (wdir(mm.group(1)) / "proxy.mp4") if mm.group(2) == "proxy" else (
+                    rdir(mm.group(1)) / (reel_music.OUT if mm.group(2) == "musik" else "final.mp4"))
                 if f.exists():
                     return self.file(f, "video/mp4")
             if rid and act == "log" and self.local():
@@ -2027,6 +2078,30 @@ class H(BaseHTTPRequestHandler):
             if rid and act in ("build", "export", "post", "reselect", "grid"):
                 job(rid, act)
                 return self.send(200, {"ok": True})
+            if rid and act == "music":       # {track: id | "auto" | "", level}: lay music under the export or take it out
+                b = self.body_json()
+                if RUNNING.get(rid):
+                    return self.send(409, {"error": "Bei diesem Reel läuft noch etwas. Bitte kurz warten."})
+                if not (rdir(rid) / "final.mp4").exists():
+                    return self.send(409, {"error": "Erst „Final exportieren“, dann kommt die Musik drunter."})
+                tid = b.get("track") or ""
+                if not tid:
+                    try:
+                        (rdir(rid) / reel_music.OUT).unlink(missing_ok=True)
+                    except PermissionError:
+                        return self.send(409, {"error": "Das Video ist noch offen. Kurz warten, dann nochmal."})
+                    (rdir(rid) / reel_music.CHOICE).unlink(missing_ok=True)
+                    st = read_json(status_file(rid), {})
+                    set_status(rid, st.get("state") or "final", st.get("msg", "").split(" · mit Musik")[0])
+                    return self.send(200, {"ok": True})
+                if tid == "auto":
+                    tid = music_suggestion(rid)
+                level = b.get("level") or "mittel"
+                if not reel_music.track(tid) or level not in reel_music.LEVELS:
+                    return self.send(400, {"error": "Diesen Musiktitel gibt es nicht"})
+                write_json(rdir(rid) / reel_music.CHOICE, {"track": tid, "level": level})
+                job(rid, "music")
+                return self.send(200, {"ok": True, "track": tid})
             if rid and act == "dictate":     # spoken correction, only turned into text here
                 n = int(self.headers.get("Content-Length") or 0)
                 if not 0 < n <= DICTATE_MAX:

@@ -20,11 +20,11 @@ from pathlib import Path
 LABEL = {"join": "Clips verbinden", "clip": "Stelle im langen Video suchen", "cut": "Transkript und Schnitt",
          "inserts": "Einblendungen einbauen", "render": "Vorschau rendern", "proxy": "Cockpit-Vorschau",
          "export": "Finales Video rendern", "post": "Upload und Buffer-Entwurf", "write": "Skript schreiben",
-         "fix": "Korrektur umsetzen"}
+         "fix": "Korrektur umsetzen", "music": "Musik drunterlegen"}
 # expected seconds = a + b * seconds of recording; start values from the logs of 01.-03.12.
 DEFAULTS = {"join": (5, 0.5), "clip": (120, 0.5), "cut": (20, 0.6), "inserts": (8, 0.05),
             "render": (15, 1.9), "proxy": (5, 0.65), "export": (20, 2.6), "post": (30, 0.0), "write": (300, 0.0),
-            "fix": (40, 0.0)}
+            "fix": (40, 0.0), "music": (3, 0.05)}
 CUT_MARKS = ((r"AssemblyAI transcription", 0.10), (r"\d+ clips, reel length", 0.85), (r"\[reel\] done", 1.0))
 
 

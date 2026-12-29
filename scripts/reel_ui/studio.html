@@ -200,6 +200,18 @@ label{font-size:12px;font-weight:800;color:var(--muted);display:block;margin:10p
 .chk .ok i{background:#dff3e9;color:var(--green)}.chk .warn i{background:#fde4e2;color:var(--red)}
 .chk .info i{background:#fdf3d4;color:#9a6a00}.chk .man i{background:#f1efe8;color:var(--muted)}
 .chk b{font-weight:800}.chk small{display:block;color:var(--muted);font-size:12px}
+/* free music */
+@media (min-width:1000px){.card.songs{grid-column:span 2}}
+.tabs{display:flex;gap:6px;margin-bottom:22px}
+.tabs button{border:0;background:none;border-radius:999px;padding:8px 18px;font-weight:800;color:var(--muted)}
+.tabs button:hover{background:#eceae3}.tabs button.on{background:var(--ink);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.chips button{border:1.5px solid #d9d6cc;background:#fff;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:800;color:var(--ink)}
+.chips button.on{background:var(--yellow);border-color:var(--yellow)}
+.song{display:flex;align-items:center;gap:14px;padding:11px 0;border-top:1px solid var(--line)}.song:first-child{border-top:0}
+.song .play{width:40px;height:40px;border-radius:50%;border:0;background:var(--ink);color:#fff;font-size:13px;flex:none}
+.song.now .play{background:var(--yellow);color:var(--ink)}
+.song .t{flex:1;min-width:0}.song .t b{display:block;font-weight:800}.song .t small{color:var(--muted);font-size:12px}
 </style>
 </head>
 <body>
@@ -220,8 +232,8 @@ const api=async(p,o={})=>{
   finally{clearTimeout(tm);}
   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.statusText);return j;};
 let REELS=[],INFO=null,route=location.hash||"#/";
-const BUSY=["schreibt","transkribiert","wählt aus","wartet","fügt zusammen","schneidet","rendert","exportiert","postet","lädt hoch"];
-const LABEL={schreibt:["schreibt …",""],transkribiert:["transkribiert",""],"wählt aus":["wählt aus",""],skript:["Aufnehmen","y"],"hochgeladen":["Aufnahme da",""],"lädt hoch":["lädt hoch",""],"fügt zusammen":["fügt Clips zusammen",""],wartet:["wartet",""],schneidet:["schneidet",""],rendert:["rendert",""],fertig:["Prüfen","y"],exportiert:["exportiert",""],final:["Posten","y"],postet:["postet",""],entwurf:["Buffer-Entwurf","g"],gepostet:["gepostet","g"],fehler:["Fehler","r"]};
+const BUSY=["schreibt","transkribiert","wählt aus","wartet","fügt zusammen","schneidet","rendert","exportiert","mischt","postet","lädt hoch"];
+const LABEL={schreibt:["schreibt …",""],transkribiert:["transkribiert",""],"wählt aus":["wählt aus",""],skript:["Aufnehmen","y"],"hochgeladen":["Aufnahme da",""],"lädt hoch":["lädt hoch",""],"fügt zusammen":["fügt Clips zusammen",""],wartet:["wartet",""],schneidet:["schneidet",""],rendert:["rendert",""],fertig:["Prüfen","y"],exportiert:["exportiert",""],mischt:["Musik kommt drunter",""],final:["Posten","y"],postet:["postet",""],entwurf:["Buffer-Entwurf","g"],gepostet:["gepostet","g"],fehler:["Fehler","r"]};
 const pill=st=>{const l=LABEL[st]||[st,""];return `<span class="pill ${l[1]}">${esc(l[0])}</span>`;};
 
 let LAST="",OFFLINE=false;
@@ -245,7 +257,7 @@ function setOffline(on){
     d.innerHTML='<div class="spin"></div>Reel-Server nicht erreichbar, verbinde neu …';document.body.appendChild(d);}
   if(!on&&b)b.remove();
 }
-window.addEventListener("hashchange",()=>{route=location.hash||"#/";render();});
+window.addEventListener("hashchange",()=>{songStop();route=location.hash||"#/";render();});
 async function poll(){
   try{if(!document.hidden&&!$(".tp"))await load();}finally{setTimeout(poll,OFFLINE?2000:4000);}
 }
@@ -256,6 +268,7 @@ function render(){
   if(p&&!PR&&REELS.find(x=>x.id===p[1])){route=location.hash="#/r/"+p[1];renderDetail(REELS.find(x=>x.id===p[1]));prompter(p[1]);return;}
   const m=route.match(/^#\/r\/([a-z0-9-]+)/);
   if(m){const r=REELS.find(x=>x.id===m[1]);if(r)return renderDetail(r);}
+  if(route==="#/musik"&&MUSIC)return renderMusic();
   renderHome();
 }
 
@@ -302,7 +315,7 @@ function renderHome(){
   const ready=REELS.filter(r=>r.state==="schreibt"||(r.state==="skript"&&((r.sentences||[]).length||r.mode==="grid"||r.mode==="free")));
   const done=REELS.filter(r=>["entwurf","gepostet","final","fertig"].includes(r.state)&&(r.hasProxy||r.hasFinal));
   const first=firstTarget();
-  $("#app").innerHTML=`
+  $("#app").innerHTML=`${tabsHTML("reels")}
   <div class="top"><div><h1>Hey <mark>§NAME§</mark>.</h1><div class="sub">Sprich dein Skript ein. Pausen, Hook, Untertitel und Zooms macht der Reel-Cutter.</div></div>
     <div class="btnrow" style="margin:0"><button class="btn ghost" onclick="ideasBox()">🎙 Ideen</button><button class="btn" onclick="genScript()">✦ Skript schreiben lassen</button><button class="btn ghost" onclick="newScript()">+ Skript einfügen</button><button class="btn dark" onclick="freeReel()">✂ Reel schneiden ohne Skript</button><button class="btn dark" onclick="clipReel()">✂ Reel aus langem Video</button><button class="btn dark" onclick="qr()">📱 Handy-Upload (QR)</button></div></div>
   <div id="runs" data-ids="${esc(runIds())}">${runsHTML()}</div>
@@ -332,16 +345,16 @@ function renderHome(){
 
 function renderDetail(r){
   // what only changes with the job state is patched in place; the video, hooks and script stay untouched
-  const struct=JSON.stringify([r.id,r.mode,r.title,r.hook,r.hooks,r.cta,r.notes,r.sentences,r.missing,r.raw,r.canAdd,r.hasProxy,r.hasFinal,r.duration,r.inserts,r.proxyAt,r.finalOld]);
+  const struct=JSON.stringify([r.id,r.mode,r.title,r.hook,r.hooks,r.cta,r.notes,r.sentences,r.missing,r.raw,r.canAdd,r.hasProxy,r.hasFinal,r.duration,r.inserts,r.proxyAt,r.finalOld,r.music,!!MUSIC]);
   if(VIEW==="d:"+r.id&&VSIG===struct&&$("#live")){$("#live").innerHTML=liveBox(r);refreshLog(r.id);return;}
   const same=VIEW==="d:"+r.id,y=same?window.scrollY:0;VIEW="d:"+r.id;VSIG=struct;
-  const vid=r.hasFinal&&!r.finalOld?"final":(r.hasProxy?"proxy":(r.hasFinal?"final":null));
+  const vid=r.hasFinal&&!r.finalOld?(r.music&&r.music.on?"musik":"final"):(r.hasProxy?"proxy":(r.hasFinal?"final":null));
   const keep=$("#detailVideo");const t=keep&&keep.dataset.id===r.id?keep.currentTime:0;
   $("#app").innerHTML=`
   <button class="back" onclick="location.hash='#/'">← Übersicht</button>
   <div class="detail">
-    <div class="card">${vid?`<div class="phone"><video id="detailVideo" data-id="${r.id}" src="/media/${r.id}/${vid}.mp4?v=${Math.round(r.updated)}-${r.proxyAt||0}" controls playsinline preload="metadata"></video></div>`:`<div class="phone"><div class="hk">${esc(r.hook||r.title)}</div></div>`}
-      <div class="sub" style="text-align:center">${r.duration?`${Math.round(r.duration)} s · `:""}${vid==="final"?"finales Video":vid?(r.finalOld?"Vorschau mit deinen Änderungen, noch nicht exportiert":"Vorschau"):"noch kein Video"}</div></div>
+    <div class="card">${vid?`<div class="phone"><video id="detailVideo" data-id="${r.id}" src="/media/${r.id}/${vid}.mp4?v=${Math.round(r.updated)}-${r.proxyAt||0}-${r.music?r.music.at:0}" controls playsinline preload="metadata"></video></div>`:`<div class="phone"><div class="hk">${esc(r.hook||r.title)}</div></div>`}
+      <div class="sub" style="text-align:center">${r.duration?`${Math.round(r.duration)} s · `:""}${vid==="musik"?`finales Video mit Musik „${esc(r.music.title)}“`:vid==="final"?"finales Video":vid?(r.finalOld?"Vorschau mit deinen Änderungen, noch nicht exportiert":"Vorschau"):"noch kein Video"}</div></div>
     <div class="card">
       <h2 style="font-size:24px">${esc(r.title)}</h2>
       <div class="sub">Hook: <b>${esc(r.hook||"aus dem Skript")}</b>${r.cta?` · CTA: <b>${esc(r.cta)}</b>`:""}</div>
@@ -453,7 +466,7 @@ function liveBox(r){
   if(r.mode==="grid")return `${stateBox(r)}
       <div class="btnrow"><button class="btn" onclick="qr('${r.id}')" ${busy?"disabled":""}>Szenen vom Handy (QR)</button>
         <button class="btn ghost" onclick="act('${r.id}','grid')" ${busy||r.scenes<3?"disabled":""}>Collage neu bauen</button>
-        <button class="btn ghost" onclick="act('${r.id}','folder')">Ordner öffnen</button>
+        <button class="btn ghost" onclick="act('${r.id}','folder')">Ordner öffnen</button>${musicBtn(r,busy)}
         <button class="btn" onclick="post('${r.id}')" ${busy||!r.hasFinal?"disabled":""}>Posten (Buffer-Entwurf)</button></div>
       <div class="hint">${r.scenes} Szene(n) hochgeladen. Die neuesten 6 landen in der Collage, ab 3 geht es los. Texte und Länge stehen in collage.json im Ordner.</div>`;
   return `${stateBox(r)}
@@ -473,7 +486,7 @@ function liveBox(r){
         <button class="btn dark" onclick="cockpit('${r.id}')" ${busy||!r.hasProxy?"disabled":""}>Im Cockpit prüfen</button>
         <button class="btn ghost" onclick="rebuild('${r.id}')" ${busy||!r.raw?"disabled":""}>Neu schneiden</button>
         <button class="btn" onclick="fixOpen('${r.id}')" ${busy||!r.hasProxy?"disabled":""}>🎙 Korrektur einsprechen</button>
-        <button class="btn ghost" onclick="act('${r.id}','export')" ${busy||!r.hasProxy?"disabled":""}>Final exportieren</button>
+        <button class="btn ghost" onclick="act('${r.id}','export')" ${busy||!r.hasProxy?"disabled":""}>Final exportieren</button>${musicBtn(r,busy)}
         <button class="btn" onclick="post('${r.id}')" ${busy||!r.hasFinal?"disabled":""}>Posten (Buffer-Entwurf)</button>
       </div>
       <div class="hint">Korrektur einsprechen: sag, was raus oder anders soll, die Vorschau wird danach neu gerendert. Feinarbeit von Hand geht im Cockpit: Speichern, dann hier „Final exportieren“.</div>
@@ -580,7 +593,7 @@ function fixOpen(id){
     <label for="fxText">Das wird geändert</label>
     <textarea id="fxText" placeholder="z. B. Nimm den Satz mit den Bestleistungen raus. Die Hook soll heißen: … Das Hochzeitsbild soll kommen, wenn ich Hochzeitstag sage." oninput="fxSync()"></textarea>
     <div class="btnrow"><button class="btn" id="fxGo" onclick="fxApply()">Umsetzen</button><button class="btn ghost" onclick="fxClose()">Schließen</button></div>
-    <div class="hint">Der Ton bleibt auf diesem Laptop und wird danach gelöscht. Geht nicht: Sätze, die du nie aufgenommen hast, neue Bilder oder Musik.</div></div></div>`;
+    <div class="hint">Der Ton bleibt auf diesem Laptop und wird danach gelöscht. Geht nicht: Sätze, die du nie aufgenommen hast, neue Bilder. Musik legst du nach dem Export über den Knopf „Musik“ drunter.</div></div></div>`;
   $("#fxText").value=text;
   const v=$("#detailVideo");if(v)v.pause();
   fxSync();
@@ -651,6 +664,55 @@ async function fxApply(){
 function fxClose(){
   if(FX&&FX.rec&&FX.rec.state==="recording"){if(!confirm("Aufnahme verwerfen?"))return;FX.rec.onstop=null;FX.rec.stop();}
   fxMic();FX=null;closeLayer();
+}
+
+/* ---------- free background music (reel_music.py, tracks are CC0) ---------- */
+let MUSIC=null,MOOD="",SONG=null,MFOR=null;      // MUSIC stays null when the server is older than this page
+const MOODN={hart:"Hart",motivierend:"Motivierend",locker:"Locker",ruhig:"Ruhig"};
+async function loadMusic(){try{const m=await api("/api/music");if(m.tracks.length){MUSIC=m;VSIG="";render();}}catch(e){}}
+const tabsHTML=on=>MUSIC?`<nav class="tabs" aria-label="Bereiche"><button class="${on==="reels"?"on":""}" onclick="location.hash='#/'">Reels</button><button class="${on==="musik"?"on":""}" onclick="location.hash='#/musik'">🎵 Musik</button></nav>`:"";
+const musicBtn=(r,busy)=>MUSIC?`
+        <button class="btn ghost" onclick="musicOpen('${r.id}')" title="${r.hasFinal?"Lizenzfreie Musik unter das fertige Video legen":"Erst final exportieren"}" ${busy||!r.hasFinal||r.finalOld?"disabled":""}>🎵 Musik${r.music?.on?": "+esc(r.music.title):""}</button>`:"";
+function songStop(){if(SONG){SONG.a.pause();SONG=null;}document.querySelectorAll(".song.now").forEach(e=>{e.classList.remove("now");e.querySelector(".play").textContent="▶";});}
+function songPlay(id){
+  const same=SONG&&SONG.id===id;songStop();if(same)return;
+  const v=$("#detailVideo");if(v)v.pause();
+  const a=new Audio(`/media/music/${id}.mp3`);a.volume=.7;a.onended=songStop;SONG={id,a};a.play().catch(()=>songStop());
+  const el=document.querySelector(`.song[data-id="${id}"]`);if(el){el.classList.add("now");el.querySelector(".play").textContent="❚❚";}
+}
+const chipsHTML=fn=>`<div class="chips">${["",...Object.keys(MOODN)].map(m=>`<button class="${m===MOOD?"on":""}" aria-pressed="${m===MOOD}" onclick="MOOD='${m}';${fn}()">${m?MOODN[m]:"Alle"}</button>`).join("")}</div>`;
+const songsHTML=(btn,first)=>MUSIC.tracks.filter(t=>!MOOD||t.mood===MOOD).sort((a,b)=>(b.id===first)-(a.id===first)).map(t=>`<div class="song ${SONG&&SONG.id===t.id?"now":""}" data-id="${t.id}">
+    <button class="play" aria-label="${esc(t.title)} anhören" onclick="songPlay('${t.id}')">${SONG&&SONG.id===t.id?"❚❚":"▶"}</button>
+    <div class="t"><b>${esc(t.title)}</b><small>${MOODN[t.mood]} · ${esc(t.style)} · ${esc(t.artist)}</small></div>${btn(t)}</div>`).join("");
+function renderMusic(){
+  VIEW="musik";
+  $("#app").innerHTML=`${tabsHTML("musik")}<div class="top"><div><h1>Musik</h1><div class="sub">Lizenzfrei (CC0): auch für Werbung und bezahlte Reels, ohne Namensnennung. Lade das Video danach fertig hoch und wähl in Instagram keinen zweiten Song aus.</div></div></div>
+    <div class="grid"><div class="card songs">${chipsHTML("renderMusic")}${songsHTML(t=>`<a class="sub" href="${esc(t.source)}" target="_blank" rel="noopener">Lizenz ansehen</a>`)}</div>
+    <div class="card"><h2>Reel aussuchen</h2>${REELS.filter(r=>r.hasFinal&&!r.finalOld&&!BUSY.includes(r.state)).slice(0,12).map(r=>`<div class="row" onclick="musicOpen('${r.id}')"><div class="t"><b>${esc(r.title)}</b><small>${r.music?.on?"mit „"+esc(r.music.title)+"“":"noch ohne Musik"}</small></div></div>`).join("")||'<div class="empty">Noch kein exportiertes Reel.</div>'}</div></div>`;
+}
+async function musicOpen(id){
+  const r=REELS.find(x=>x.id===id);if(!r)return;
+  let s;try{s=await api(`/api/reels/${id}/music`);}catch(e){return alert(e.message);}
+  MOOD="";MFOR={id,suggest:s.suggest,cur:r.music,title:r.title,level:(r.music&&r.music.level)||"mittel"};
+  const v=$("#detailVideo");if(v)v.pause();
+  musicDraw();
+}
+function musicDraw(){
+  const f=MFOR,s=MUSIC.tracks.find(t=>t.id===f.suggest),top=$(".modal .card")?.scrollTop||0;
+  $("#layer").innerHTML=`<div class="modal" onclick="if(event.target===this)musicClose()"><div class="card wide"><h2>🎵 Musik für „${esc(f.title)}“</h2>
+    <div class="btnrow"><button class="btn" onclick="musicSet('auto')">Passende Musik drunterlegen</button>${f.cur?`<button class="btn ghost" onclick="musicSet('')">Musik entfernen</button>`:""}<button class="btn ghost" onclick="musicClose()">Schließen</button></div>
+    <div class="hint">Vorschlag zum Thema: <b>${esc(s?.title)}</b>. Deine Stimme bleibt gleich laut, die Musik geht beim Sprechen von selbst zurück.</div>
+    <label>Lautstärke der Musik</label><div class="chips">${MUSIC.levels.map(l=>`<button class="${l===f.level?"on":""}" aria-pressed="${l===f.level}" onclick="MFOR.level='${l}';musicDraw()">${l[0].toUpperCase()+l.slice(1)}</button>`).join("")}</div>
+    <label>Oder selbst wählen</label>${chipsHTML("musicDraw")}
+    ${songsHTML(t=>`<button class="btn sm ${t.id===f.cur?.track?"dark":"ghost"}" onclick="musicSet('${t.id}')">${t.id===f.cur?.track?"Nochmal mischen":"Nehmen"}</button>`,f.suggest)}</div></div>`;
+  $(".modal .card").scrollTop=top;
+}
+function musicClose(){songStop();MFOR=null;closeLayer();}
+async function musicSet(track){
+  const f=MFOR,v=$("#detailVideo");songStop();
+  if(v){v.removeAttribute("src");v.load();}                      // release the file before it is replaced
+  try{await postJSON(`/api/reels/${f.id}/music`,{track,level:f.level});MFOR=null;$("#layer").innerHTML="";go(f.id);LAST="";VIEW="";await load();}
+  catch(e){alert(e.message);VIEW="";render();}
 }
 
 async function act(id,a){try{await api(`/api/reels/${id}/${a}`,{method:"POST"});load();}catch(e){alert(e.message);}}
@@ -1183,7 +1245,7 @@ async function prCamPoll(){
 function prCamRot(){if(!PR)return;PR.rot=(PR.rot+90)%360;prSave("rot",PR.rot);prCamApply();prButtons();}
 function prCamMir(){if(!PR)return;PR.mir=!PR.mir;prSave("mir",PR.mir?1:0);prCamApply();prButtons();}
 poll();
-loadGrowth();setInterval(()=>{if(!document.hidden)loadGrowth();},5*60*1000);
+loadMusic();loadGrowth();setInterval(()=>{if(!document.hidden)loadGrowth();},5*60*1000);
 </script>
 </body>
 </html>

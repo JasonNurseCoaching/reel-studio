@@ -14,7 +14,7 @@ Installiere mir das Reel Studio von https://github.com/JasonNurseCoaching/reel-s
 
 ## Das brauchst du
 
-- Laptop mit Windows 10 oder 11 und 10 GB freiem Platz (Mac: noch nicht getestet)
+- Laptop mit Windows 10 oder 11 oder ein Mac ab macOS 15 (Apple- oder Intel-Chip), dazu 10 GB freier Platz. macOS 14 sollte gehen, ist aber nicht getestet
 - Claude Code mit einem bezahlten Claude-Abo
 - Schlüssel von AssemblyAI für die Transkription, abgerechnet nach Länge deiner Aufnahmen
 - Dein Handy im selben WLAN

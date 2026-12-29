@@ -20,7 +20,7 @@ Liegt das Studio noch nicht auf dem Rechner: `git clone https://github.com/Jason
 `PYTHON setup.py check` ändert nichts und nennt zu jedem fehlenden Teil den Installationsbefehl. Frag nach, installiere, prüf erneut.
 - Windows: Für ffmpeg und Python danach ein neues Terminal öffnen. Kein Python aus dem Microsoft Store.
 - Mac mit Intel-Chip: ohne Homebrew. Python kommt als Paket von python.org (die Person installiert es selbst per Doppelklick), ffmpeg lädt `setup.py ffmpeg` nach einem Ja in den Studio-Ordner.
-- Mac mit Apple-Chip: ab macOS 14 (gilt auch für Intel). Fehlt `brew`, verweise auf brew.sh: Die Person führt den Befehl von dort selbst im Terminal aus, weil er nach dem Mac-Passwort fragt. Fragt der Mac bei `python3` nach den „Command Line Tools“, installieren lassen. Sag ehrlich: Das Studio ist auf Windows im Einsatz, auf dem Mac noch nicht getestet.
+- Mac mit Apple-Chip: ab macOS 14 (gilt auch für Intel). Fehlt `brew`, verweise auf brew.sh: Die Person führt den Befehl von dort selbst im Terminal aus, weil er nach dem Mac-Passwort fragt. Fragt der Mac bei `python3` nach den „Command Line Tools“, installieren lassen. Sag ehrlich: Das Studio ist auf Windows im Einsatz. Auf Macs mit Apple- und Intel-Chip ab macOS 15 ist es automatisch getestet (Aufnahme bis fertiges Reel). Nicht getestet sind macOS 14, der Handy-Upload auf dem Mac und die Firewall-Abfrage.
 - Linux: nicht getestet. Nur auf ausdrücklichen Wunsch weitermachen.
 
 Der Ordner muss dauerhaft liegen bleiben. Liegt er in Downloads oder in einem Cloud-Ordner (OneDrive, iCloud), schlag vorher einen anderen Platz vor.

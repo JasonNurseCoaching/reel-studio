@@ -3,6 +3,7 @@
 __pycache__/
 *.pyc
 work/
+tools/
 daten/
 *.log
 .DS_Store

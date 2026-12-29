@@ -14,10 +14,18 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+      - name: Programs on Apple Silicon
+        if: ${{ !endsWith(matrix.os, 'intel') }}
+        run: brew install python@3.12 ffmpeg
+      - name: Programs on Intel, without Homebrew
+        if: endsWith(matrix.os, 'intel')
+        run: |
+          curl -sfLO https://www.python.org/ftp/python/3.12.10/python-3.12.10-macos11.pkg
+          sudo installer -pkg python-3.12.10-macos11.pkg -target /
+          /usr/bin/python3 setup.py ffmpeg
       - name: Install the way the skill does
         run: |
-          brew install python@3.12 ffmpeg
-          sw_vers; uname -m; ffmpeg -version | head -1
+          sw_vers; uname -m
           /usr/bin/python3 setup.py check || true
           /usr/bin/python3 setup.py install
           /usr/bin/python3 setup.py modell

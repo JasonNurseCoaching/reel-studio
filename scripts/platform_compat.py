@@ -77,6 +77,7 @@ def _tool_dirs():
         yield os.path.expanduser(r"~\scoop\shims")
         yield os.path.join(os.environ.get("ProgramData", r"C:\ProgramData"), "chocolatey", "bin")
     else:
+        yield os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools")   # setup.py ffmpeg
         yield from ("/opt/homebrew/bin", "/usr/local/bin", "/opt/local/bin")
 
 

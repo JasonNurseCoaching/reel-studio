@@ -2,6 +2,7 @@
 """Reel Studio setup. Runs with any Python 3.9+, uses only the standard library.
 
   setup.py check      what is there, what is missing (changes nothing)
+  setup.py ffmpeg     only for Intel Macs: loads ffmpeg into this folder
   setup.py install    Python environment + packages, data folder, .env (all inside this folder)
   setup.py modell     speech model for spoken corrections (about 500 MB, once)
   setup.py key        tests the AssemblyAI key from .env
@@ -74,16 +75,43 @@ def tool(name):
     return shutil.which(name)
 
 
+def intel_mac():
+    # asked this way because Python itself may run in Intel mode on Apple Silicon
+    return sys.platform == "darwin" and out("sysctl", "-n", "hw.optional.arm64") != "1"
+
+
+def ffmpeg():
+    if not intel_mac():
+        sys.exit("Nur für Intel-Macs. Sonst: setup.py check zeigt den Befehl.")
+    folder = ROOT / "tools"
+    folder.mkdir(exist_ok=True)
+    for name in ("ffmpeg", "ffprobe"):     # evermeet.cx is the Mac source linked on ffmpeg.org
+        info = json.loads(out("curl", "-sfL", f"https://evermeet.cx/ffmpeg/info/{name}/release") or "{}")
+        url = info.get("download", {}).get("zip", {}).get("url", "")
+        if not url.startswith("https://evermeet.cx/"):
+            sys.exit(f"{name}: Download nicht gefunden. Von Hand: https://evermeet.cx/ffmpeg/, Programm nach {folder} legen.")
+        print(f"{name} {info['version']} wird geladen ...", flush=True)
+        subprocess.run(["curl", "-sfL", "-o", str(folder / f"{name}.zip"), url], check=True)
+        subprocess.run(["unzip", "-oq", str(folder / f"{name}.zip"), name, "-d", str(folder)], check=True)
+        (folder / f"{name}.zip").unlink()
+        (folder / name).chmod(0o755)
+    line(bool(tool("ffmpeg") and out(folder / "ffmpeg", "-version")), "ffmpeg läuft")
+
+
 def check():
     line(True, f"System: {sys.platform}")
+    py_fix, ff_fix = "brew install python@3.12", "brew install ffmpeg"
+    if WIN:
+        py_fix, ff_fix = "winget install -e --id Python.Python.3.12", "winget install -e --id Gyan.FFmpeg (danach neues Terminal)"
     if sys.platform == "darwin":
         ver = platform.mac_ver()[0]
         line(int(ver.split(".")[0]) >= 14, f"macOS {ver} (mindestens 14)", "Systemeinstellungen > Allgemein > Softwareupdate")
-        line(any(map(os.path.exists, ("/opt/homebrew/bin/brew", "/usr/local/bin/brew"))), "Homebrew", "https://brew.sh")
-    line(bool(python312()), "Python 3.12",
-         "winget install -e --id Python.Python.3.12" if WIN else "brew install python@3.12")
-    line(bool(tool("ffmpeg") and tool("ffprobe")), "ffmpeg und ffprobe",
-         "winget install -e --id Gyan.FFmpeg (danach neues Terminal)" if WIN else "brew install ffmpeg")
+        if intel_mac():                    # Homebrew has no ready-made programs for Intel any more and compiles for hours
+            py_fix, ff_fix = "https://www.python.org/ftp/python/3.12.10/python-3.12.10-macos11.pkg", "setup.py ffmpeg"
+        else:
+            line(any(map(os.path.exists, ("/opt/homebrew/bin/brew", "/usr/local/bin/brew"))), "Homebrew", "https://brew.sh")
+    line(bool(python312()), "Python 3.12", py_fix)
+    line(bool(tool("ffmpeg") and tool("ffprobe")), "ffmpeg und ffprobe", ff_fix)
     claude = shutil.which("claude") or (Path.home() / ".local/bin" / ("claude.exe" if WIN else "claude"))
     line(Path(claude).exists(), "Claude Code (Befehl claude)", "https://claude.com/claude-code")
     free = shutil.disk_usage(ROOT).free / 1e9
@@ -213,7 +241,7 @@ def mcp():
     print(f'claude mcp add reel-studio --scope user{env} -- "{PY}" "{ROOT / "reel_mcp.py"}"')
 
 
-COMMANDS = {f.__name__: f for f in (check, install, modell, key, start, stop, test, mcp)}
+COMMANDS = {f.__name__: f for f in (check, ffmpeg, install, modell, key, start, stop, test, mcp)}
 if __name__ == "__main__":
     if len(sys.argv) != 2 or sys.argv[1] not in COMMANDS:
         sys.exit(__doc__)

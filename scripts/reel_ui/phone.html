@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Video Upload">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f4f3ef">
+<title>Video Upload</title>
+<style>
+:root{--bg:#f4f3ef;--ink:#151a2e;--muted:#6b6f7e;--yellow:#f0cf5f;--line:#ebe9e2;--green:#2e9e6a;--red:#e5534b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Nunito,sans-serif;padding:calc(20px + env(safe-area-inset-top)) 18px 40px}
+h1{font-size:30px;font-weight:900;margin:0 0 6px;letter-spacing:-.5px}
+h1 mark{background:var(--yellow);border-radius:8px;padding:0 6px}
+.sub{color:var(--muted);font-size:14px;margin-bottom:18px}
+.card{background:#fff;border-radius:18px;padding:18px;margin-bottom:14px}
+.lab{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.ttl{font-size:20px;font-weight:800;line-height:1.25}
+.meta{color:var(--muted);font-size:13px;margin-top:4px}
+.meta.warn{color:#9a6a00}
+.link{background:none;border:0;padding:0;margin-top:12px;color:var(--muted);font:inherit;font-size:14px;font-weight:700;text-decoration:underline}
+.reel{display:block;width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:14px;padding:12px 14px;margin-top:8px;font:inherit;color:inherit}
+.reel.on{border-color:var(--ink)}
+.reel b{display:block}.reel small{color:var(--muted)}
+.btn{display:block;width:100%;border:0;border-radius:999px;padding:18px;font-size:18px;font-weight:800;background:var(--yellow);color:var(--ink);font-family:inherit}
+.btn:disabled{opacity:.4}
+.prog{height:12px;background:var(--line);border-radius:99px;overflow:hidden;margin:16px 0 6px}.prog i{display:block;height:100%;width:0;background:var(--yellow)}
+.msg{font-size:15px;font-weight:700;text-align:center;margin-top:10px;line-height:1.4}
+.ok{color:var(--green)}.err{color:var(--red)}.warn{color:#9a6a00}
+.tip{font-size:14px;line-height:1.45;color:var(--muted)}
+.seg{display:flex;background:var(--line);border-radius:999px;padding:4px;margin-bottom:14px}
+.seg button{flex:1;border:0;background:none;border-radius:999px;padding:10px;font:inherit;font-weight:800;color:var(--muted)}
+.seg button.on{background:#fff;color:var(--ink)}
+.spick{display:block;background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:14px;color:var(--ink);font-weight:800;text-decoration:none;font-size:15px}
+.new{display:flex;gap:8px;margin-top:12px}.new input{flex:1;min-width:0;border:2px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-size:16px}
+.new button{border:0;border-radius:12px;padding:0 16px;font:inherit;font-weight:800;background:var(--ink);color:#fff}
+.btn.ghost{background:#fff;border:2px solid var(--ink);padding:15px;margin-top:12px}
+.irow{border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:10px}
+.irow .top{display:flex;align-items:center;gap:8px}.irow .top b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+.irow .top small{color:var(--muted);font-size:12px;white-space:nowrap}
+.irow .x{border:0;background:none;font-size:22px;line-height:1;color:var(--muted);padding:0 4px}
+.irow input{display:block;width:100%;border:2px solid var(--line);border-radius:10px;padding:10px;margin-top:8px;font:inherit;font-size:16px}
+.irow input.need{border-color:var(--yellow)}
+.idone{font-size:14px;line-height:1.4;padding:8px 0;border-top:1px solid var(--line)}.idone:first-child{border-top:0}
+.idone small{display:block;color:var(--muted)}.idone small.ok{color:var(--green)}.idone small.warn{color:#9a6a00}
+#idea{display:block;width:100%;border:2px solid var(--line);border-radius:12px;padding:12px;margin:10px 0 12px;font:inherit;font-size:16px;min-height:96px}
+</style>
+</head>
+<body>
+<h1>Video <mark>hochladen</mark></h1>
+<div class="sub">Direkt auf deinen Laptop, in Originalqualität, ohne Cloud.</div>
+<button class="btn" id="ideaOpen" style="margin-bottom:14px">🎙 Idee einsprechen</button>
+<div class="card" id="ideacard" style="display:none">
+  <div class="lab">Deine Idee</div>
+  <div class="tip">Mikrofon auf der Tastatur antippen und frei sprechen, ohne Kundennamen. Daraus wird am Laptop ein Reel-Gerüst.</div>
+  <textarea id="idea" placeholder="z. B. Geschäftsessen: warum du am nächsten Morgen nicht von vorn anfangen musst"></textarea>
+  <button class="btn" id="ideaGo">Reel-Gerüst bauen</button>
+  <div class="msg" id="ideaMsg"></div>
+</div>
+<div class="seg"><button id="mReel">Mit Skript</button><button id="mFree">Ohne Skript</button><button id="mYt">YouTube</button></div>
+<a class="spick" id="spick" href="#">📋 Kamera-Spickzettel (Presets + Checkliste)</a>
+<div class="card">
+  <div class="lab">Für</div>
+  <div class="ttl" id="title">lädt …</div>
+  <div class="meta" id="meta"></div>
+  <button class="link" id="other" style="display:none">anderes Skript wählen</button>
+  <div id="list" style="display:none"></div>
+  <div class="new" id="newfree" style="display:none"><input id="freeHook" placeholder="Hook (optional, sonst dein erster Satz)" maxlength="70" enterkeyhint="done"></div>
+  <div class="new" id="newyt" style="display:none"><input id="ytTitle" placeholder="Thema, z. B. Interview Max" maxlength="60" enterkeyhint="done"><button id="ytNew">Anlegen</button></div>
+</div>
+<div class="card">
+  <input type="file" id="file" accept="video/*" multiple style="display:none">
+  <div id="addbox" style="display:none;margin-bottom:12px">
+    <button class="btn" id="addafter">+ Weiteren Teil anhängen</button>
+    <button class="btn ghost" id="addbefore" style="margin-top:10px">Teil davor setzen</button>
+    <div class="tip" style="text-align:center;margin:8px 0 0">Deine vorhandene Aufnahme bleibt, beides wird verbunden und neu geschnitten.</div>
+  </div>
+  <button class="btn" id="pick" disabled>Video wählen und hochladen</button>
+  <div class="tip" id="multihint" style="text-align:center;margin-top:10px">Aufnahme in mehreren Clips? Einfach alle zusammen auswählen (bis 5). Sie werden in Aufnahme-Reihenfolge zu einem Video verbunden.</div>
+  <div class="prog" id="prog" style="display:none"><i id="bar"></i></div>
+  <div class="msg" id="msg"></div>
+  <div class="tip" id="uphint" style="display:none;text-align:center;margin-top:8px">Du darfst kurz rausgehen. Der Upload pausiert dann und läuft weiter, sobald du diese Seite wieder öffnest. Nichts geht verloren.</div>
+</div>
+<div class="card" id="inscard" style="display:none">
+  <div class="lab">Einblendungen</div>
+  <div class="tip">Clip aus dem Training oder Vorher-Nachher-Bild. Als <b>Stichwort</b> ein Wort, das du an der Stelle sagst, dort wird es eingeblendet. Zwei Bilder mit gleichem Stichwort stehen nebeneinander (zuerst gewähltes links).</div>
+  <div id="insdone" style="margin-top:10px"></div>
+  <div id="insrows"></div>
+  <input type="file" id="insfile" accept="image/*,video/*" multiple style="display:none">
+  <button class="btn ghost" id="insadd">+ Video oder Foto wählen</button>
+  <button class="btn" id="insup" style="display:none;margin-top:12px">Einblendungen hochladen</button>
+  <div class="prog" id="iprog" style="display:none"><i id="ibar"></i></div>
+  <div class="msg" id="imsg"></div>
+</div>
+<div class="card tip" id="bmcard">
+  <b>iPhone-Bild am Laptop einrichten (einmalig, Blackmagic Camera)</b>
+  <ol style="margin:8px 0 10px;padding-left:20px">
+    <li><a id="bmx" href="#" download="reel-studio-vorschau.xml">Einstellungsdatei laden</a> und in „Dateien“ sichern.</li>
+    <li>Blackmagic Camera → Zahnrad → Streaming → „Import Service“ → die Datei wählen. Dienst „Reel Studio Vorschau“, Profil „Vorschau 720p“.</li>
+    <li>Stream-Key: <b>reel</b></li>
+    <li>Lokale Aufnahme während des Streams einschalten, Aufnahme 4K, 30 fps.</li>
+  </ol>
+  Vor jedem Dreh: am Laptop den Teleprompter öffnen, „iPhone-Bild“ an, dann in der App Stream und Aufnahme starten.
+</div>
+<div class="card tip" id="tip" style="display:none"><b>Tipp:</b> Teilen-Symbol → „Zum Home-Bildschirm“. Dann öffnest du diese Seite mit einem Tipp, ohne QR-Code. Sie wählt immer das Skript, das am Laptop gerade offen ist.</div>
+<script>
+"use strict";
+const q=new URLSearchParams(location.search);
+let K=q.get("k");
+try{if(K)localStorage.setItem("reelK",K);else K=localStorage.getItem("reelK");}catch(e){}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const enc=encodeURIComponent;
+let sel=null,list=[],busy=false,wake=null,manual=false,picking=false,ytList=[],ytSel=null;
+// YouTube mode: clips go untouched into Videos\YouTube\<Datum_Thema>\01_Rohmaterial (no cut)
+let YT=(q.get("r")||"").startsWith("yt-");
+let ADDTO="";     // "after" / "before": the picked video is another part of the recording that is already there
+let FREE=false;   // ad-hoc take without a script: the reel is created when the video is picked
+try{if(!q.get("r")){const m=localStorage.getItem("upMode");YT=m==="yt";FREE=m==="free";}}catch(e){}
+
+async function init(){
+  if(busy)return;
+  try{
+    const [reels,act,yts]=await Promise.all([
+      fetch("/api/reels?k="+enc(K)).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}),
+      fetch("/api/active?k="+enc(K)).then(r=>r.ok?r.json():{}).catch(()=>({})),
+      fetch("/api/yt?k="+enc(K)).then(r=>r.ok?r.json():[]).catch(()=>[])]);
+    ytList=yts;
+    const qr=q.get("r");
+    if(!ytList.find(x=>x.id===ytSel))ytSel=(qr&&ytList.find(x=>x.id===qr)&&qr)||(ytList[0]&&ytList[0].id)||null;
+    const p=pending();
+    const want=[act.id,p&&p.rid,q.get("r")].filter(Boolean);
+    // only reels that can take a recording: a script, or a "reel from long video" request
+    list=reels.filter(r=>(r.mode==="clip"||r.mode==="grid"||r.mode==="free"||(r.sentences||[]).length)&&
+      (["skript","hochgeladen","fertig","fehler"].includes(r.state)||r.mode==="grid"||want.includes(r.id)));
+    if(!list.find(r=>r.id===sel)||(want.length&&!manual))sel=(want.find(id=>list.find(r=>r.id===id)))||(list[0]&&list[0].id)||null;
+    show();
+    // the page was reloaded mid-upload (iOS dropped it in the background): the laptop keeps what arrived
+    if(p&&p.ins&&p.rid===sel&&!YT&&!up){$("#imsg").className="msg warn";
+      $("#imsg").textContent=`Upload von ${p.ins.length} Einblendung(en) wurde unterbrochen. Dieselben Dateien nochmal wählen, die Stichworte sind gemerkt, dann geht es an der Stelle weiter.`;}
+    else if(p&&p.rid===(YT?ytSel:sel)&&!up){$("#msg").className="msg warn";
+      const n=(p.names||[p.name]).length;
+      $("#msg").textContent=n>1
+        ?`Upload von ${n} Clips (${MB(p.size)} MB) wurde unterbrochen. Dieselben Videos nochmal in derselben Reihenfolge wählen, dann geht es an der Stelle weiter.`
+        :`Upload von „${p.name}“ (${MB(p.size)} MB) wurde unterbrochen. Dasselbe Video nochmal wählen, dann geht es an der Stelle weiter.`;
+      if(p.add)$("#msg").textContent+=` Tippe dafür wieder auf „${p.add==="after"?"Weiteren Teil anhängen":"Teil davor setzen"}“.`;}
+  }catch(e){
+    $("#title").textContent="Laptop nicht erreichbar";
+    $("#meta").textContent="Gleiches WLAN? REEL-Tab am Laptop offen?";$("#pick").disabled=true;
+  }
+}
+function show(){
+  $("#mReel").className=YT||FREE?"":"on";$("#mFree").className=FREE?"on":"";$("#mYt").className=YT?"on":"";
+  $("#newfree").style.display=FREE&&!busy?"flex":"none";
+  $("#bmcard").style.display=YT?"none":"block";
+  $("#newyt").style.display=YT&&!busy?"flex":"none";
+  $("#multihint").textContent=YT
+    ?"Mehrere Clips? Alle zusammen auswählen. Jeder landet einzeln und unverändert im Ordner 01_Rohmaterial."
+    :"Aufnahme in mehreren Clips? Einfach alle zusammen auswählen (bis 5). Sie werden in Aufnahme-Reihenfolge zu einem Video verbunden.";
+  $("#pick").textContent=YT?"Clips wählen und hochladen":"Video wählen und hochladen";
+  $("#inscard").style.display="none";$("#addbox").style.display="none";$("#pick").classList.remove("ghost");
+  if(YT){
+    const y=ytList.find(x=>x.id===ytSel);
+    $("#title").textContent=y?y.title:"Noch kein YouTube-Projekt";
+    $("#meta").className="meta";
+    $("#meta").textContent=y?(y.clips.length?`${y.clips.length} Clip(s) · ${y.gb} GB im Rohmaterial`:"Ordner ist leer"):"Unten ein Thema eintippen und „Anlegen“.";
+    $("#pick").disabled=!y||busy;
+    $("#other").textContent="anderes Projekt wählen";
+    $("#other").style.display=ytList.length>1&&!busy?"inline":"none";
+    $("#list").innerHTML=ytList.map(x=>`<button class="reel ${x.id===ytSel?"on":""}" data-id="${x.id}"><b>${esc(x.title)}</b><small>${x.clips.length} Clip(s) · ${x.gb} GB</small></button>`).join("");
+    document.querySelectorAll(".reel").forEach(b=>b.onclick=()=>{ytSel=b.dataset.id;$("#list").style.display="none";show();});
+    return;
+  }
+  if(FREE){
+    $("#title").textContent="Reel ohne Skript";
+    $("#meta").className="meta";
+    $("#meta").textContent="Einfach loslegen: Versprecher, Wiederholungen und Pausen werden rausgeschnitten.";
+    $("#pick").disabled=busy;$("#other").style.display="none";
+    return;
+  }
+  $("#other").textContent="anderes Skript wählen";
+  const r=list.find(x=>x.id===sel);
+  $("#title").textContent=r?r.title:"Kein Skript offen";
+  $("#meta").className="meta"+(r&&r.raw?" warn":"");
+  const G=isGrid(r);
+  $("#meta").textContent=!r?"Leg erst am Laptop ein Skript an.":G?`Collage · ${r.scenes} Szene(n) da · die neuesten 6 zählen`
+    :(r.mode==="free"?"Freie Aufnahme, ohne Skript":`${r.sentences.length} Sätze`)+(r.raw?" · hat schon eine Aufnahme"+(r.canAdd?"":", die neue ersetzt sie"):"");
+  if(G){$("#pick").textContent="Szenen wählen und hochladen";
+    $("#multihint").textContent="3 bis 20 Clips zusammen auswählen, 6 davon kommen in die Collage. Reihenfolge der Auswahl: oben links, oben rechts, Mitte links, Mitte rechts, unten links, unten rechts.";}
+  $("#pick").disabled=!r;
+  if(r&&r.canAdd&&!busy){$("#addbox").style.display="block";$("#pick").textContent="Neue Aufnahme (ersetzt die alte)";$("#pick").classList.add("ghost");}
+  $("#other").style.display=list.length>1?"inline":"none";
+  $("#list").innerHTML=list.map(x=>`<button class="reel ${x.id===sel?"on":""}" data-id="${x.id}"><b>${esc(x.title)}</b><small>${x.mode==="grid"?`Collage · ${x.scenes} Szene(n)`:`${x.mode==="free"?"ohne Skript":x.sentences.length+" Sätze"}${x.raw?" · hat schon eine Aufnahme":""}`}</small></button>`).join("");
+  document.querySelectorAll(".reel").forEach(b=>b.onclick=()=>{sel=b.dataset.id;manual=true;$("#list").style.display="none";show();});
+  // inserts of this reel: what arrived and where it landed
+  $("#inscard").style.display=r&&!G?"block":"none";
+  const ins=(r&&r.inserts)||[];
+  $("#insdone").innerHTML=ins.map(x=>`<div class="idone">${x.kind==="video"?"🎬":"📷"} <b>${esc(x.name)}</b> · „${esc(x.kw)}“`+
+    `<small class="${x.placed?"ok":/nicht|belegt|baubar/.test(x.where)?"warn":""}">${x.placed?"✓ ":""}${esc(x.where)}</small></div>`).join("");
+  $("#insadd").disabled=busy;
+  updateInsBtn();
+  clearTimeout(insPoll);
+  if(ins.some(x=>x.where==="wird eingebaut"))insPoll=setTimeout(init,5000);
+}
+
+/* Inserts: training clip or before/after photo, each with the keyword where it shows up. */
+const MAXINS=6;
+let insPick=[],insPoll=null;
+const isGrid=r=>!!r&&r.mode==="grid";
+const isVideo=f=>(f.type||"").startsWith("video")||/\.(mov|mp4|m4v|webm|mkv)$/i.test(f.name);
+function updateInsBtn(){
+  const b=$("#insup");b.style.display=insPick.length?"block":"none";
+  const miss=insPick.filter(x=>!x.kw.trim()).length;
+  b.disabled=busy||!!miss||!sel;
+  b.textContent=miss?(miss>1?`${miss} Stichworte fehlen`:"Stichwort fehlt"):(insPick.length>1?`${insPick.length} Einblendungen hochladen`:"Einblendung hochladen");
+}
+function renderIns(){
+  $("#insrows").innerHTML=insPick.map((x,i)=>`<div class="irow"><div class="top"><span>${isVideo(x.file)?"🎬":"📷"}</span><b>${esc(x.file.name)}</b><small>${MB(x.file.size)} MB</small><button class="x" data-i="${i}" aria-label="entfernen">×</button></div>`+
+    `<input data-i="${i}" data-k="kw" class="${x.kw.trim()?"":"need"}" placeholder="Stichwort, z. B. Kniebeuge" value="${esc(x.kw)}" maxlength="80" enterkeyhint="next" autocapitalize="off">`+
+    `<input data-i="${i}" data-k="label" placeholder="Text auf der Karte (optional)" value="${esc(x.label)}" maxlength="40" enterkeyhint="done"></div>`).join("");
+  document.querySelectorAll(".irow input").forEach(el=>el.oninput=()=>{
+    insPick[+el.dataset.i][el.dataset.k]=el.value;
+    if(el.dataset.k==="kw")el.classList.toggle("need",!el.value.trim());
+    updateInsBtn();});
+  document.querySelectorAll(".irow .x").forEach(el=>el.onclick=()=>{if(busy)return;insPick.splice(+el.dataset.i,1);renderIns();});
+  $("#insadd").textContent=insPick.length?"+ weitere hinzufügen":"+ Video oder Foto wählen";
+  $("#insadd").style.display=insPick.length>=MAXINS?"none":"block";
+  updateInsBtn();
+}
+$("#insadd").onclick=()=>{if(busy)return;picking=true;$("#insfile").click();setTimeout(()=>{picking=false;},120000);};
+$("#insfile").onchange=()=>{
+  picking=false;
+  const p=pending(),pre=(p&&p.ins)||[];
+  for(const f of Array.from($("#insfile").files||[])){
+    if(insPick.length>=MAXINS)break;
+    const old=pre.find(x=>x.name===f.name&&x.size===f.size);    // after a reload: keywords come back
+    insPick.push({file:f,kw:old?old.kw:"",label:old?old.label:""});
+  }
+  $("#insfile").value="";$("#imsg").textContent="";renderIns();
+  const first=document.querySelector(".irow input.need");if(first)first.focus();
+};
+$("#insup").onclick=()=>{
+  if(busy||!sel||!insPick.length||insPick.some(x=>!x.kw.trim()))return;
+  upload(insPick.map(x=>x.file),insPick.map(x=>({kw:x.kw.trim(),label:x.label.trim()})));
+};
+function setMode(m){if(busy)return;YT=m==="yt";FREE=m==="free";try{localStorage.setItem("upMode",m);}catch(e){}$("#list").style.display="none";$("#msg").textContent="";show();}
+$("#mReel").onclick=()=>setMode("reel");
+$("#mFree").onclick=()=>setMode("free");
+$("#mYt").onclick=()=>setMode("yt");
+// every free take gets its own reel; a broken upload of the same files continues in its reel
+async function uploadFree(files){
+  const p=pending(),names=files.map(f=>f.name).join("|");
+  let id=p&&!p.ins&&(p.names||[]).join("|")===names&&list.find(x=>x.id===p.rid&&x.mode==="free")?p.rid:null;
+  $("#pick").disabled=true;
+  if(!id){
+    const hook=$("#freeHook").value.trim();
+    const title=hook||"Freie Aufnahme "+new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
+    try{
+      const r=await fetch("/api/free?k="+enc(K),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title,hook})});
+      const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);
+      id=j.id;list.unshift({id,mode:"free",title,sentences:[],inserts:[]});
+    }catch(e){$("#pick").disabled=false;$("#msg").className="msg err";$("#msg").textContent="Anlegen ging nicht: "+e.message;return;}
+  }
+  sel=id;manual=true;$("#freeHook").value="";
+  upload(files);
+}
+$("#ytNew").onclick=async()=>{
+  const t=$("#ytTitle").value.trim();if(!t){$("#ytTitle").focus();return;}
+  $("#ytNew").disabled=true;
+  try{
+    const r=await fetch("/api/yt?k="+enc(K),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title:t})});
+    const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);
+    ytSel=j.id;$("#ytTitle").value="";$("#ytTitle").blur();
+    if(!ytList.find(x=>x.id===j.id))ytList.unshift(j);
+    $("#msg").className="msg ok";$("#msg").textContent="✓ Ordner angelegt: "+j.title;show();
+  }catch(e){$("#msg").className="msg err";$("#msg").textContent="Anlegen ging nicht: "+e.message;}
+  $("#ytNew").disabled=false;
+};
+$("#other").onclick=()=>{const l=$("#list");l.style.display=l.style.display==="none"?"block":"none";};
+$("#addafter").onclick=()=>{$("#pick").onclick();ADDTO="after";};
+$("#addbefore").onclick=()=>{$("#pick").onclick();ADDTO="before";};
+$("#pick").onclick=()=>{ADDTO="";picking=true;$("#file").click();setTimeout(()=>{picking=false;},120000);};
+$("#file").onchange=()=>{
+  picking=false;const fs=Array.from($("#file").files||[]);if(!fs.length||!(FREE||(YT?ytSel:sel)))return;
+  const max=YT?MAXYT:isGrid(list.find(x=>x.id===sel))?20:MAXCLIPS;
+  if(fs.length>max){$("#file").value="";$("#msg").className="msg";
+    $("#msg").innerHTML=`<span class="err">Maximal ${max} Clips auf einmal.</span>`;return;}
+  if(FREE)uploadFree(fs);else upload(fs,null,ADDTO);
+};
+// Back on the page: a paused upload continues, otherwise refresh the list
+// (never while the video picker is open, that would switch the target reel).
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden)return;
+  if(up){wakeOn();if(Date.now()-up.seen>3000){note("Geht weiter …");pump();}return;}
+  if(!picking)init();
+});
+$("#bmx").href="/m/blackmagic.xml?k="+enc(K);
+$("#spick").href="/m/spick?k="+enc(K);
+const standalone=navigator.standalone||matchMedia("(display-mode: standalone)").matches;
+if(!standalone)$("#tip").style.display="block";
+
+/* Resumable upload. iOS freezes Safari as soon as it leaves the foreground, which breaks the request.
+   After a pause the page asks the laptop how much arrived and continues there. */
+const CHUNK=32*1024*1024,PKEY="reelUp",AUTO=q.get("auto")==="0"?"&auto=0":"",MAXCLIPS=5,MAXYT=20;
+// MODE "stream": always send the whole File in one request. The laptop stores it as it arrives and,
+// after a break, skips the part it already has. Slices are slow on the iPhone: each 32-MB slice of a
+// 2.8-GB video needed ~19 s before it was sent (27.11.), the whole File goes at WLAN speed.
+// MODE "chunk" (old way) only if streaming fails 3 times without progress or the laptop rejects it.
+let MODE="stream";
+// Chunk mode: send the file slice itself; only if the laptop reports an empty body (WebKit bug with
+// disk-backed files) read it into memory first (arrayBuffer, ~18 s per 16 MB on the iPhone).
+let BODY="blob";
+const MB=b=>(b/1e6).toFixed(0);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let up=null;
+function pending(){try{const p=JSON.parse(localStorage.getItem(PKEY)||"null");return p&&Date.now()-p.t<864e5?p:null;}catch(e){return null;}}
+function setPending(v){try{v?localStorage.setItem(PKEY,JSON.stringify(v)):localStorage.removeItem(PKEY);}catch(e){}}
+async function wakeOn(){
+  try{if(navigator.wakeLock&&!wake&&!document.hidden){wake=await navigator.wakeLock.request("screen");wake.addEventListener("release",()=>{wake=null;});}}catch(e){}
+}
+function wakeOff(){try{wake&&wake.release();}catch(e){}wake=null;}
+// v=2 tells the laptop this page sends blob slices; older cached pages get asked to reload.
+// Several clips: batch id + clip number, the laptop joins them once the last one is in.
+function upUrl(u,extra){
+  const grid=u.grid?`&last=${u.i===u.count-1?1:0}`:"";
+  const clip=(u.count>1||u.add)&&!u.yt&&!u.ins&&!u.grid?`&batch=${u.batch}&idx=${u.i+1}&count=${u.count}${u.add?"&add="+u.add:""}`:"";
+  // an insert carries its keyword and optional card label; it never joins the recording
+  const ins=u.ins?`&role=insert&kw=${enc(u.ins[u.i].kw)}&label=${enc(u.ins[u.i].label)}`:"";
+  return `/api/reels/${u.rid}/upload?v=2&k=${enc(K)}&name=${enc(u.file.name)}&size=${u.file.size}${clip}${ins}${grid}${AUTO}${extra||""}`;}
+// same videos in the same order give the same batch id, so a reloaded page resumes the same batch
+function batchId(rid,files){
+  const s=rid+"|"+files.map(f=>f.name+":"+f.size).join("|");let a=0x811c9dc5,b=0x01000193;
+  for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,16777619)>>>0;b=Math.imul(b^c,2246822519)>>>0;}
+  return a.toString(16).padStart(8,"0")+b.toString(16).padStart(8,"0");
+}
+const el=(u,id)=>$("#"+(u&&u.ins?"i":"")+id);
+function note(t){if(up)up.note=t;if(up&&t)el(up,"msg").textContent=t;}
+function progress(u,done){
+  const before=u.files.slice(0,u.i).reduce((s,f)=>s+f.size,0),all=before+done;
+  const p=100*all/u.total;el(u,"bar").style.width=p+"%";
+  if(!u.note)el(u,"msg").textContent=(u.count>1?`${u.ins?"Einblendung":"Clip"} ${u.i+1} von ${u.count} · `:"")+`${Math.floor(p)} % · ${MB(all)} / ${MB(u.total)} MB`;
+}
+function putChunk(u,buf){
+  return new Promise((res,rej)=>{
+    const x=new XMLHttpRequest();u.xhr=x;
+    x.open("PUT",upUrl(u,`&offset=${u.off}`));
+    x.upload.onprogress=e=>{u.seen=Date.now();if(u.note)u.note="";progress(u,u.off+e.loaded);};
+    x.onload=()=>{if(u.xhr===x)u.xhr=null;let j={};try{j=JSON.parse(x.responseText);}catch(e){}
+      x.status===200?res(j):rej({status:x.status,offset:j.offset,error:j.error||x.responseText});};
+    x.onerror=x.onabort=x.ontimeout=()=>{if(u.xhr===x)u.xhr=null;rej({status:0});};
+    x.send(buf);
+  });
+}
+// Whole file in one request. Progress below the laptop's offset is the part it skips.
+function putStream(u){
+  return new Promise((res,rej)=>{
+    const x=new XMLHttpRequest();u.xhr=x;
+    x.open("PUT",upUrl(u,"&stream=1"));
+    x.upload.onprogress=e=>{u.seen=Date.now();if(u.note)u.note="";progress(u,Math.max(u.off,e.loaded));};
+    x.onload=()=>{if(u.xhr===x)u.xhr=null;let j={};try{j=JSON.parse(x.responseText);}catch(e){}
+      x.status===200?res(j):rej({status:x.status,offset:j.offset,error:j.error||x.responseText});};
+    x.onerror=x.onabort=x.ontimeout=()=>{if(u.xhr===x)u.xhr=null;rej({status:0});};
+    x.send(u.file);
+  });
+}
+async function upload(files,ins,add){
+  if(up)return;
+  const total=files.reduce((s,f)=>s+f.size,0);
+  const rid=YT?ytSel:sel;
+  ins=YT?null:(ins||null);
+  busy=true;$("#pick").disabled=true;$("#other").style.display="none";$("#list").style.display="none";$("#multihint").style.display="none";$("#addbox").style.display="none";$("#newyt").style.display="none";$("#newfree").style.display="none";
+  $("#insadd").disabled=true;updateInsBtn();
+  const u0={ins};
+  el(u0,"prog").style.display="block";el(u0,"bar").style.width="0";$("#uphint").style.display="block";
+  el(u0,"msg").className="msg";el(u0,"msg").textContent=(files.length>1?`${files.length} ${ins?"Einblendungen":"Clips"} · `:"")+`${MB(total)} MB · startet …`;
+  up={files,i:0,file:files[0],count:files.length,total,batch:batchId(rid,files),low:false,yt:YT,ins,add:!YT&&!ins&&add||"",
+      grid:!YT&&!ins&&isGrid(list.find(x=>x.id===rid)),
+      rid,off:0,gen:0,seen:Date.now(),xhr:null,fails:0,note:""};
+  setPending({rid,add:up.add,name:files[0].name,names:files.map(f=>f.name),size:total,t:Date.now(),
+              ins:ins?files.map((f,i)=>({name:f.name,size:f.size,kw:ins[i].kw,label:ins[i].label})):null});
+  await wakeOn();
+  pump();
+}
+// one clip is complete: go on with the next one, or the whole upload is done
+function clipDone(u,r){
+  if(r&&r.video&&r.video.lowres)u.low=true;
+  if(u.i<u.count-1){u.i++;u.file=u.files[u.i];u.off=0;progress(u,0);return false;}
+  finished(u,r);return true;
+}
+// (Re)start the transfer loop. Each call supersedes the previous loop and its open request.
+async function pump(){
+  const u=up;if(!u)return;
+  const g=++u.gen,live=()=>up===u&&u.gen===g;
+  if(u.xhr){const x=u.xhr;u.xhr=null;try{x.abort();}catch(e){}}
+  let sync=true;
+  while(live()){
+    try{
+      if(sync){
+        // dead WLAN must not hang the loop: give up on the offset query after 10 s and retry
+        const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),10000);
+        let r;try{r=await fetch(upUrl(u),{cache:"no-store",signal:ac.signal});}catch(e){throw{status:0};}finally{clearTimeout(tm);}
+        if(!r.ok){let t=await r.text();try{t=JSON.parse(t).error||t;}catch(e){}throw{status:r.status,error:t};}
+        const s=await r.json();if(!live())return;
+        u.off=s.offset;sync=false;progress(u,u.off);
+        if(s.done){if(clipDone(u,s))return;sync=true;continue;}
+      }
+      if(MODE==="stream"){
+        // three broken streams in a row without a single new byte on the laptop: go back to pieces
+        if(u.sfrom!=null){u.sfail=u.off>u.sfrom?0:(u.sfail||0)+1;u.sfrom=null;if(u.sfail>=3){MODE="chunk";continue;}}
+        u.seen=Date.now();u.sfrom=u.off;
+        const r=await putStream(u);
+        if(!live())return;
+        u.sfrom=null;u.sfail=0;u.fails=0;u.off=r.offset;progress(u,u.off);
+        if(clipDone(u,r))return;
+        sync=true;continue;
+      }
+      u.seen=Date.now();
+      let body=u.file.slice(u.off,Math.min(u.off+CHUNK,u.file.size));
+      if(BODY==="buffer"){
+        try{body=await body.arrayBuffer();}
+        catch(e){if(live())failed(u,"Das Video ist nicht mehr lesbar. Bitte nochmal wählen, es geht an derselben Stelle weiter.");return;}
+        if(!live())return;
+      }
+      const r=await putChunk(u,body);
+      if(!live())return;
+      u.fails=0;u.off=r.offset;progress(u,u.off);
+      if(r.done){if(clipDone(u,r))return;sync=true;}
+    }catch(e){
+      if(!live())return;
+      // stream: an older stream still holds the file (phone slept), the laptop frees it within 20 s
+      if(MODE==="stream"&&e&&e.status===409){u.sfrom=null;sync=true;await sleep(1500);continue;}
+      // stream rejected (older laptop version or empty body): send pieces instead
+      if(MODE==="stream"&&e&&[400,404,405,411,413].includes(e.status)){MODE="chunk";u.sfrom=null;sync=true;continue;}
+      if(e&&e.status===409&&e.offset!=null){u.off=e.offset;continue;}
+      if(e&&e.status===411&&BODY==="blob"){BODY="buffer";continue;}
+      if(e&&e.status>=400&&e.status<500)return failed(u,"Fehler: "+(e.error||e.status));
+      if(++u.fails>30)return failed(u,"Laptop nicht erreichbar. Gleiches WLAN? REEL-Tab offen? Dann dasselbe Video nochmal wählen, es geht an der Stelle weiter.");
+      sync=true;
+      if(!document.hidden)note("Verbindung kurz weg, versuche weiter …");
+      await sleep(Math.min(1000*u.fails,8000));
+    }
+  }
+}
+// stall guard: no progress for 20 s while the page is visible, start over from the laptop's offset
+setInterval(()=>{if(up&&up.xhr&&!document.hidden&&Date.now()-up.seen>20000){note("Hängt, starte neu ab "+Math.floor(100*up.off/up.file.size)+" % …");pump();}},2000);
+function stopUpload(){up=null;busy=false;wakeOff();$("#file").value="";$("#uphint").style.display="none";$("#multihint").style.display="block";show();renderIns();}
+function finished(u,r){
+  if(u.ins)insPick=[];
+  stopUpload();setPending(null);el(u,"bar").style.width="100%";
+  if(u.ins){init();el(u,"msg").className="msg";
+    el(u,"msg").innerHTML=`<span class="ok">✓ ${u.count>1?`${u.count} Einblendungen`:"Einblendung"} angekommen.</span><br><span class="tip">`+
+      (r.placing?"Wird jetzt an der Stelle mit deinem Stichwort eingebaut, oben siehst du gleich, wo.":"Kommt an die Stelle mit deinem Stichwort, sobald deine Aufnahme geschnitten ist.")+`</span>`;return;}
+  const v=r.video;
+  const res=v?` · ${v.width}×${v.height} · ${v.fps} fps`:"";
+  $("#msg").className="msg";
+  if(u.yt){init();$("#msg").innerHTML=`<span class="ok">✓ ${u.count>1?`Alle ${u.count} Clips`:"Clip"} angekommen${u.count>1?"":res}.<br>Liegt am Laptop in ${esc(r.folder||"")} → 01_Rohmaterial.</span>`+
+    `<br><span class="tip">Am Laptop kurz reinschauen, dann in Blackmagic löschen, damit das iPhone Platz hat.</span>`+
+    (u.low||(v&&v.lowres)?`<br><span class="warn">Niedrige Auflösung: kleiner als 1080 px. Preset prüfen (4K).</span>`:"");return;}
+  if(u.grid){init();$("#msg").innerHTML=`<span class="ok">✓ ${u.count} Szene(n) angekommen. Ab 3 Szenen baut der Laptop jetzt die Collage.</span>`;return;}
+  if(u.add)$("#msg").innerHTML=`<span class="ok">✓ Angekommen${u.count>1?"":res}. Der Laptop verbindet den Teil mit deiner Aufnahme, dann läuft der Schnitt.</span>`;
+  else $("#msg").innerHTML=(u.count>1
+      ?`<span class="ok">✓ Alle ${u.count} Clips angekommen. Der Laptop verbindet sie, dann läuft der Schnitt.</span>`
+      :`<span class="ok">✓ Angekommen${res}. Der Schnitt läuft am Laptop.</span>`)+
+    (u.low||(v&&v.lowres)?`<br><span class="warn">Niedrige Auflösung: Ein Video ist kleiner als 1080 px. Kamera-Einstellung prüfen (4K, 30 fps).</span>`:"");
+}
+function failed(u,msg){stopUpload();el(u,"msg").className="msg";el(u,"msg").innerHTML='<span class="err">'+esc(msg)+'</span>';}
+// dictated idea -> reel skeleton on the laptop. The draft survives a reload until it was sent.
+try{$("#idea").value=localStorage.getItem("reelIdea")||"";}catch(e){}
+$("#ideaOpen").onclick=()=>{$("#ideacard").style.display="";$("#ideaOpen").style.display="none";$("#idea").focus();};
+if($("#idea").value)$("#ideaOpen").onclick();
+$("#idea").oninput=()=>{try{localStorage.setItem("reelIdea",$("#idea").value);}catch(e){}};
+$("#ideaGo").onclick=async()=>{
+  const text=$("#idea").value.trim(),m=$("#ideaMsg"),b=$("#ideaGo");
+  if(text.length<10){m.innerHTML='<span class="warn">Sprich erst deine Idee ins Feld.</span>';return;}
+  b.disabled=true;m.textContent="Wird gesendet …";
+  try{
+    const r=await fetch("/api/ideas/quick?k="+enc(K),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text})});
+    const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||("Fehler "+r.status));
+    $("#idea").value="";try{localStorage.removeItem("reelIdea");}catch(e){}
+    m.innerHTML='<span class="ok">Angekommen. In 3 bis 8 Minuten liegt das Gerüst im Studio.</span>';
+  }catch(e){m.innerHTML='<span class="err">'+esc(e.message==="Failed to fetch"||e.message==="Load failed"?"Laptop nicht erreichbar. Gleiches WLAN? Studio offen?":e.message)+"</span>";}
+  finally{b.disabled=false;}
+};
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kamera">
+<meta name="theme-color" content="#f4f3ef">
+<title>Kamera-Spickzettel</title>
+<style>
+:root{--bg:#f4f3ef;--ink:#151a2e;--muted:#6b6f7e;--yellow:#f0cf5f;--line:#ebe9e2;--red:#e5534b;--card:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#121420;--ink:#f1efe8;--muted:#a3a6b3;--line:#2a2d3c;--card:#1c1f2d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Nunito,sans-serif;padding:calc(16px + env(safe-area-inset-top)) 16px 40px;max-width:560px;margin-inline:auto}
+h1{font-size:26px;font-weight:900;margin:0 0 12px;letter-spacing:-.4px}
+h1 mark{background:var(--yellow);color:#151a2e;border-radius:8px;padding:0 6px}
+.seg{display:flex;background:var(--line);border-radius:999px;padding:4px;margin-bottom:14px;position:sticky;top:8px;z-index:2}
+.seg button{flex:1;border:0;background:none;border-radius:999px;padding:11px 6px;font:inherit;font-weight:800;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--ink)}
+.card{background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:12px}
+.lab{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+table{width:100%;border-collapse:collapse;font-size:16px}
+td{padding:7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td:first-child{color:var(--muted);width:44%;padding-right:8px}
+td:last-child{font-weight:800}
+.diff{background:var(--yellow);color:#151a2e;border-radius:6px;padding:0 5px}
+ol,ul{margin:0;padding-left:20px;font-size:16px;line-height:1.5}
+li{margin:3px 0}
+label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line);font-size:16px;line-height:1.35}
+label:last-child{border-bottom:0}
+input[type=checkbox]{width:22px;height:22px;flex:none;margin:0;accent-color:#151a2e}
+.warn{color:var(--red);font-weight:800}
+.small{font-size:14px;color:var(--muted);line-height:1.45}
+.reset{border:0;background:none;color:var(--muted);font:inherit;font-weight:700;text-decoration:underline;padding:6px 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<h1>Kamera <mark>Spickzettel</mark></h1>
+<div class="seg"><button id="tYt" class="on">YouTube 16:9</button><button id="tReel">Reel 9:16</button><button id="tHilfe">Notfall</button></div>
+
+<section id="sYt">
+  <div class="card"><div class="lab">Preset „YouTube 16:9“ laden, dann prüfen</div>
+  <table>
+    <tr><td>Handy</td><td>quer, Ausrichtung gesperrt</td></tr>
+    <tr><td>Auflösung</td><td>4K 16:9 (3840×2160)</td></tr>
+    <tr><td>Codec</td><td>HEVC (H.265)</td></tr>
+    <tr><td>Bitrate</td><td>Max</td></tr>
+    <tr><td>Farbraum</td><td>Rec.709</td></tr>
+    <tr><td>Vertikales Video</td><td>Aus</td></tr>
+    <tr><td>Stabilisierung</td><td>Aus (Stativ)</td></tr>
+    <tr><td>Objektiv</td><td>1x (26 mm)</td></tr>
+    <tr><td>FPS</td><td>25</td></tr>
+    <tr><td>Verschluss</td><td>1/50 🔒</td></tr>
+    <tr><td>ISO</td><td>64–200, max. 400</td></tr>
+    <tr><td>Weißabgleich</td><td><span class="diff">abends mit Lampen 2900 K</span> · Tageslicht 5200 K · Tint 0 🔒</td></tr>
+    <tr><td>Fokus</td><td>aufs Gesicht tippen 🔒</td></tr>
+    <tr><td>Bild</td><td>Brust aufwärts, „JN“ sichtbar, Pinnwand raus</td></tr>
+  </table></div>
+</section>
+
+<section id="sReel" hidden>
+  <div class="card"><div class="lab">Preset „Reel 9:16“ laden, dann prüfen</div>
+  <table>
+    <tr><td>Handy</td><td><span class="diff">hochkant</span></td></tr>
+    <tr><td>Vertikales Video</td><td><span class="diff">An</span></td></tr>
+    <tr><td>Auflösung</td><td>4K vertikal (2160×3840)</td></tr>
+    <tr><td>FPS</td><td><span class="diff">30</span></td></tr>
+    <tr><td>Verschluss</td><td>1/50 🔒</td></tr>
+    <tr><td>Codec · Bitrate</td><td>HEVC · Max</td></tr>
+    <tr><td>Farbraum</td><td>Rec.709</td></tr>
+    <tr><td>Objektiv</td><td>1x (26 mm)</td></tr>
+    <tr><td>ISO</td><td>64–200, max. 400 🔒</td></tr>
+    <tr><td>Weißabgleich</td><td><span class="diff">abends mit Lampen 2900 K</span> · Tageslicht 5200 K · Tint 0 🔒</td></tr>
+    <tr><td>Bild</td><td>Gesicht etwa ein Drittel der Bildbreite, über dem Kopf eine Handbreit Luft für den Hook. Der Schnitt holt dich näher ran</td></tr>
+    <tr><td>Licht</td><td>hellste Lampe vor dir, nicht hinter dir</td></tr>
+    <tr><td>Upload</td><td>per iCloud. Beim QR-Upload in der Fotoauswahl unter „Optionen“ das Format „Aktuell“ wählen, falls es angezeigt wird</td></tr>
+  </table>
+  <div class="small" style="margin-top:8px">Warum 30 statt 25: Der Reel-Cutter schneidet in 30 fps. Mit 1/50 flackert das Licht trotzdem nicht.</div></div>
+</section>
+
+<section id="sCheck">
+  <div class="card"><div class="lab">Vor jeder Aufnahme</div>
+    <label><input type="checkbox">Flugmodus bzw. „Nicht stören“ an</label>
+    <label><input type="checkbox">Speicher: mind. 15 GB frei (1 Std. = ca. 24 GB)</label>
+    <label><input type="checkbox">iPhone-Akku 100 % (Lightning ist vom Mikro belegt)</label>
+    <label><input type="checkbox">Lark M2: Sender und Empfänger geladen, Empfänger steckt</label>
+    <label><input type="checkbox">Kein „ON AIR“ / „LIVE“ (nur an, wenn du beim Reel das iPhone-Bild am Laptop nutzt)</label>
+    <label><input type="checkbox">Licht: WB + ISO nachstellen, dann sperren 🔒</label>
+    <label><input type="checkbox">Fokus aufs Gesicht, sperren 🔒</label>
+    <label><input type="checkbox">10 s Test aufnehmen, Ton mit Kopfhörer anhören</label>
+    <button class="reset" id="reset">Haken zurücksetzen</button>
+  </div>
+  <div class="card"><div class="lab">Nach der Aufnahme</div>
+    <ol>
+      <li>iPhone ans Ladekabel, im WLAN, entsperrt liegen lassen (dann lädt iCloud am schnellsten)</li>
+      <li>Fotos-App → ganz unten: warten bis „Synchronisiert“ (ca. 1 Std. pro 6–7 GB)</li>
+      <li>Laptop: PowerShell → <b>import-videos.ps1 -Titel "Thema"</b></li>
+      <li>Meldung „Videos importiert“, Ordner öffnet sich, kurz anspielen</li>
+      <li>Clip in Blackmagic löschen. Aus Fotos erst löschen, wenn er im Projektordner liegt</li>
+    </ol>
+  </div>
+</section>
+
+<section id="sHilfe" hidden>
+  <div class="card"><div class="lab">iPhone hängt: Neustart erzwingen</div>
+    <ol>
+      <li>Lauter <b>kurz antippen</b>, loslassen</li>
+      <li>Leiser <b>kurz antippen</b>, loslassen</li>
+      <li>Nur die <b>Seitentaste halten</b>, bis das Apple-Logo kommt (ca. 10 s)</li>
+    </ol>
+    <p class="warn" style="margin:10px 0 0">Nie zwei Tasten gleichzeitig halten. Seitentaste + Lautstärke zusammen = Notruf (SOS)!</p>
+  </div>
+  <div class="card"><div class="lab">Upload klappt nicht</div>
+    <ul>
+      <li>iCloud hängt bei „Pausiert“: Stromsparmodus aus, ans Ladekabel, WLAN an.</li>
+      <li>Skript findet nichts: Clip noch nicht am Laptop. Ältere Clips mit <b>-Seit 2026-11-27</b>.</li>
+      <li>Eilig: Upload-Seite → „YouTube“ → Clips wählen (direkt übers WLAN).</li>
+      <li>Nie per Explorer und Kabel. Der bricht bei großen Videos ab.</li>
+    </ul>
+  </div>
+</section>
+
+<script>
+"use strict";
+const tabs={tYt:"sYt",tReel:"sReel",tHilfe:"sHilfe"};
+function show(id){
+  for(const [b,s] of Object.entries(tabs)){document.getElementById(b).className=b===id?"on":"";document.getElementById(s).hidden=b!==id;}
+  document.getElementById("sCheck").hidden=id==="tHilfe";
+  try{localStorage.setItem("spickTab",id);}catch(e){}
+}
+for(const b of Object.keys(tabs))document.getElementById(b).onclick=()=>show(b);
+let start="tYt";try{start=localStorage.getItem("spickTab")||start;}catch(e){}
+show(tabs[start]?start:"tYt");
+const boxes=[...document.querySelectorAll("#sCheck input")];
+let saved=[];try{saved=JSON.parse(localStorage.getItem("spickCheck")||"[]");}catch(e){}
+boxes.forEach((b,i)=>{b.checked=!!saved[i];b.onchange=()=>{try{localStorage.setItem("spickCheck",JSON.stringify(boxes.map(x=>x.checked)));}catch(e){}};});
+document.getElementById("reset").onclick=()=>{boxes.forEach(b=>b.checked=false);try{localStorage.removeItem("spickCheck");}catch(e){}};
+</script>
+</body>
+</html>

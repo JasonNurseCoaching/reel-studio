@@ -168,7 +168,8 @@ def start():
     subprocess.run([str(PY), str(ROOT / "scripts" / "reel_server.py"), "--port", str(PORT), "--detach"], check=True,
                    env=dict(os.environ, REEL_VAULT=str(DATA), PYTHONUTF8="1"),
                    creationflags=0x08000000 if WIN else 0)
-    for _ in range(40):
+    end = time.time() + 120               # the very first start on a Mac can be slow
+    while time.time() < end:
         if ping():
             print(f"Studio läuft: {URL}")
             return True

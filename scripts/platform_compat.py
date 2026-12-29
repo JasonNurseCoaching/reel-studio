@@ -22,9 +22,11 @@ from __future__ import annotations
 
 import builtins
 import glob
+import http.server
 import json
 import os
 import shutil
+import socketserver
 import subprocess
 import sys
 
@@ -322,6 +324,20 @@ def unlock_file(stream):
     import fcntl
     fcntl.flock(stream, fcntl.LOCK_UN)
 
+
+# --------------------------------------------------------------------------
+# Web server start
+# --------------------------------------------------------------------------
+
+
+def _server_bind(self):
+    """Python looks up the computer's network name here, before the server answers. On a Mac that can take
+    very long, and nothing uses the name."""
+    socketserver.TCPServer.server_bind(self)
+    self.server_name, self.server_port = self.server_address[:2]
+
+
+http.server.HTTPServer.server_bind = _server_bind
 
 # --------------------------------------------------------------------------
 # HDR (iPhone) to normal colours

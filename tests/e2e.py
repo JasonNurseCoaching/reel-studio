@@ -146,8 +146,9 @@ def cut_and_export():
     ok(f"recording {info(video)[2]:.1f} s")
     mcp = MCP()
     try:
+        t = time.time()
         mcp("studio_starten")
-        ok("studio started through the MCP server")
+        ok(f"studio started through the MCP server in {time.time() - t:.0f} s")
         base = f"http://127.0.0.1:{PORT}"
         with urllib.request.urlopen(base + "/api/info") as r:
             studio = json.load(r)
@@ -177,6 +178,10 @@ def cut_and_export():
                 assert r.status == 200
             subprocess.run([sys.executable, str(ROOT / "scripts" / "port_tool.py"), "kill", "8766"], capture_output=True)
             ok("editor opens")
+    except BaseException:
+        log = ROOT / "work" / "reel_server.log"
+        print("--- reel_server.log\n" + (log.read_text(encoding="utf-8", errors="replace")[-3000:] if log.exists() else "none"))
+        raise
     finally:
         mcp.p.kill()
         subprocess.run([sys.executable, str(ROOT / "setup.py"), "stop"])

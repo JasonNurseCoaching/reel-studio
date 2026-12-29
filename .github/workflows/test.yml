@@ -22,6 +22,8 @@ jobs:
           /usr/bin/python3 setup.py install
           /usr/bin/python3 setup.py modell
           /usr/bin/python3 setup.py mcp
+      - name: How long the name lookup takes that the studio skips
+        run: python3 -c "import socket,time; t=time.time(); print(socket.getfqdn('0.0.0.0'), round(time.time()-t,1), 's')"
       - name: Recording in, finished reel out
         run: .venv312/bin/python tests/e2e.py
       - name: Start file

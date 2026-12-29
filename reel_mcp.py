@@ -61,7 +61,7 @@ def studio_status():
 
 def studio_starten():
     r = subprocess.run([sys.executable, str(ROOT / "setup.py"), "start"], capture_output=True, text=True,
-                       encoding="utf-8", stdin=subprocess.DEVNULL, timeout=60)
+                       encoding="utf-8", stdin=subprocess.DEVNULL, timeout=150)
     if r.returncode:
         raise RuntimeError((r.stdout + r.stderr).strip()[-400:])
     return {"studio": URL}

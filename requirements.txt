@@ -5,7 +5,7 @@ requests==2.34.2
 rapidfuzz==3.14.5
 faster-whisper==1.2.1
 # PyAV 19 removed av.open(metadata_errors=...), which faster-whisper 1.2.1 still passes
-av==18.1.0
+av==18.1.1
 
 # Windows-Terminal (ConPTY) — nur auf Windows installiert
 pywinpty>=3.0.5; sys_platform == "win32"
